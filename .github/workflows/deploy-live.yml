@@ -1,0 +1,18 @@
+# עלייה לאתר החי – רק ידנית, אחרי אישור באתר הבדיקה
+# GitHub → Actions → "Deploy to LIVE" → Run workflow
+name: Deploy to LIVE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ESH }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'esh' }}
+          channelId: live
