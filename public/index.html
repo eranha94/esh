@@ -186,6 +186,8 @@ input:hover,select:hover,textarea:hover{border-color:rgba(238,240,245,.22)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:#1D2130}
 input[type=tel]{text-align:end}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.send{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.send .btn{width:100%}
 #formMsg{margin:0;min-height:20px;font-size:14px;color:var(--text-2);text-align:center}
 
 /* footer */
@@ -553,7 +555,15 @@ html.js .ticket.seen .steps span{transform:none}
         <select name="type"><option>אתר תדמית</option><option>חנות או הזמנות אונליין</option><option>אפליקציה</option><option>מערכת ניהול או דשבורד</option><option>עוד לא בטוח, בואו נדבר</option></select>
       </label>
       <label>ספרו לנו בקצרה<textarea name="msg" rows="3"></textarea></label>
-      <button class="btn btn-primary" type="submit">שלחו ונחזור אליכם</button>
+      <div class="send">
+        <span style="font-size:14px;color:var(--text-2)">איך לשלוח את הפנייה</span>
+        <div class="row2">
+          <button class="btn btn-primary" type="submit" name="via" value="wa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>שליחה בוואטסאפ</button>
+          <button class="btn btn-secondary" type="submit" name="via" value="mail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>שליחה במייל</button>
+        </div>
+      </div>
       <p id="formMsg" role="status" aria-live="polite"></p>
     </form>
   </div>
@@ -716,9 +726,16 @@ html.js .ticket.seen .steps span{transform:none}
     e.preventDefault();
     var d = new FormData(f), name = (d.get('name') || '').trim(), phone = (d.get('phone') || '').trim();
     if (!name || !phone) { msg.textContent = 'נא למלא שם וטלפון'; return; }
+    var via = (e.submitter && e.submitter.value) || 'wa';
     var text = 'היי ESH, אני ' + name + ' (' + phone + ').\nמעוניין/ת ב: ' + d.get('type') + '\n' + (d.get('msg') || '');
-    if (WHATSAPP) { window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); msg.textContent = 'תודה, נפתח וואטסאפ לשליחת הפנייה'; }
-    else if (EMAIL) { location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('פנייה חדשה מהאתר') + '&body=' + encodeURIComponent(text); msg.textContent = 'תודה, נפתח המייל לשליחת הפנייה'; }
+    if (via === 'mail') {
+      var body = 'שם: ' + name + '\nטלפון: ' + phone + '\nמה תרצו לבנות: ' + d.get('type') + '\n\n' + (d.get('msg') || '');
+      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('פנייה חדשה מהאתר – ' + name) + '&body=' + encodeURIComponent(body);
+      msg.textContent = 'תודה, נפתח המייל לשליחת הפנייה';
+    } else {
+      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      msg.textContent = 'תודה, נפתח וואטסאפ לשליחת הפנייה';
+    }
   });
 })();
 </script>
