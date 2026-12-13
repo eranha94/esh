@@ -15,6 +15,6 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ESH }}
-          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'esh' }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'esh-projects' }}
           channelId: test
           expires: 30d

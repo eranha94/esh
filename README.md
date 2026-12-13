@@ -16,7 +16,7 @@
 
 ### הגדרה חד-פעמית
 - Secret בשם `FIREBASE_SERVICE_ACCOUNT_ESH` (מפתח JSON של Service Account עם הרשאת Firebase Hosting Admin).
-- אם מזהה הפרויקט ב-Firebase אינו `esh` – Variable בשם `FIREBASE_PROJECT_ID` עם המזהה, ולעדכן גם את `.firebaserc`.
+- אם מזהה הפרויקט ב-Firebase אינו `esh-projects` – Variable בשם `FIREBASE_PROJECT_ID` עם המזהה, ולעדכן גם את `.firebaserc`.
 
 ### פריסה ידנית מהמחשב
 ```
