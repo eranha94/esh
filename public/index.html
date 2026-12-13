@@ -370,8 +370,9 @@ input,select,textarea,button{font-family:inherit}
 <script>
 (function () {
   // ===== הגדרות יצירת קשר – למלא =====
-  var WHATSAPP = '';   // לדוגמה: '972501234567'
-  var EMAIL = '';      // לדוגמה: 'hello@esh.co.il'
+  var WHATSAPP = '972525876207';
+  var WHATSAPP_DISPLAY = '052-5876207';
+  var EMAIL = '3eran19941@gmail.com';
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -429,7 +430,7 @@ input,select,textarea,button{font-family:inherit}
 
   // קישורי יצירת קשר
   var wa = document.getElementById('waLink'), ml = document.getElementById('mailLink');
-  if (WHATSAPP && wa) { wa.href = 'https://wa.me/' + WHATSAPP; wa.querySelector('[dir=ltr]').textContent = '+' + WHATSAPP; }
+  if (WHATSAPP && wa) { wa.href = 'https://wa.me/' + WHATSAPP; wa.querySelector('[dir=ltr]').textContent = WHATSAPP_DISPLAY; }
   if (EMAIL && ml) { ml.href = 'mailto:' + EMAIL; ml.querySelector('[dir=ltr]').textContent = EMAIL; }
 
   // טופס – שולח את הפנייה לוואטסאפ
