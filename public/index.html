@@ -12,6 +12,7 @@
 <meta property="og:image" content="assets/og.jpg">
 <meta property="og:locale" content="he_IL">
 <meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -193,16 +194,90 @@ footer{border-top:1px solid var(--line);overflow:hidden}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:24px 32px}
 .foot .brand img{height:24px}
 
-/* entrance + scroll reveal */
-.in{animation:rise .5s var(--ease) both}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@supports (animation-timeline: view()){
-  .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
-  @keyframes rv{from{opacity:0;translate:0 16px}to{opacity:1;translate:none}}
-  .fill{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(var(--text) 50%,#3A4152 50%);background-size:100% 200%;animation:fl linear both;animation-timeline:view();animation-range:entry 40% cover 55%}
-  @keyframes fl{from{background-position:0 100%}to{background-position:0 0}}
+/* ===== motion ===== */
+.rig{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .6s var(--ease)}
+.stage{perspective:1600px}
+.laptop{perspective:1800px}
+.lid{position:relative;transform-origin:50% 100%}
+.screen::after{content:"";position:absolute;inset:0;z-index:4;background:#05060A;pointer-events:none}
+.glare{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.02) 55%,transparent 70%);transform:translateX(var(--gx,0%));transition:transform .6s var(--ease)}
+.screen img,.pscreen img{opacity:0;transition:none}
+.screen img.on,.pscreen img.on{opacity:1;z-index:1}
+.screen img.enter,.pscreen img.enter{opacity:1;z-index:2;animation:wipe 1s var(--ease) both}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%);scale:1.06}to{clip-path:inset(0);scale:1}}
+.phone{bottom:-36px}
+.dots button span{position:relative;overflow:hidden}
+.dots button span::after{content:"";position:absolute;inset:0;background:var(--text);transform:scaleX(0);transform-origin:right}
+.dots button[aria-current="true"] span{background:var(--line-2)}
+.dots button[aria-current="true"] span::after{animation:prog 5s linear forwards}
+.stage.paused .dots button span::after{animation-play-state:paused}
+@keyframes prog{to{transform:scaleX(1)}}
+
+/* intro (only with js) */
+html.js .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+html.js .w>span{display:inline-block;transform:translateY(110%);transition:transform 1.1s var(--ease) calc(.08s + var(--i,0)*.07s)}
+html.ready .w>span{transform:none}
+html.js .intro{opacity:0;translate:0 16px;transition:opacity .9s var(--ease) var(--d,0s),translate .9s var(--ease) var(--d,0s)}
+html.ready .intro{opacity:1;translate:none}
+html.js .lid{transform:rotateX(-96deg);transition:transform 1.6s cubic-bezier(.16,1,.3,1) .45s}
+html.ready .lid{transform:none}
+html.js .screen::after{transition:opacity .9s var(--ease) 1.5s}
+html.ready .screen::after{opacity:0}
+html.js .base{opacity:0;translate:0 12px;transition:opacity .7s var(--ease) .3s,translate .7s var(--ease) .3s}
+html.ready .base{opacity:1;translate:none}
+html.js .phone{opacity:0;translate:0 80px;rotate:-6deg;transition:opacity .9s var(--ease) 1.35s,translate 1.2s var(--ease) 1.35s,rotate 1.2s var(--ease) 1.35s}
+html.ready .phone{opacity:1;translate:none;rotate:0deg}
+html.js .caption{opacity:0;transition:opacity .8s var(--ease) 1.9s}
+html.ready .caption{opacity:1}
+html:not(.ready) .dots button span::after{animation-play-state:paused}
+
+/* scroll-linked */
+.hero{--p:0}
+.stage{transform:rotateX(calc(var(--p)*18deg)) scale(calc(1 - var(--p)*.1)) translateY(calc(var(--p)*80px));transform-origin:50% 0;will-change:transform}
+.hero-text{opacity:calc(1 - var(--p)*1.6);transform:translateY(calc(var(--p)*-60px))}
+.sw{color:#323949;transition:color .35s var(--ease)}
+.sw.lit{color:var(--text)}
+.track{position:relative;height:1px;background:var(--line-2);margin-bottom:-1px}
+.track i{position:absolute;inset:0;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:right}
+.process li{border-top-color:transparent}
+.process li .mono{transition:color .4s var(--ease)}
+.process li b{transition:color .4s var(--ease)}
+html.js .process li b{color:var(--muted)}
+html.js .process li.lit b{color:var(--text)}
+html.js .process li.lit .mono{color:var(--accent)}
+.word span{display:inline-block;transform:translateY(calc((1 - var(--p,1)) * (50% + var(--i,0) * 25%)));opacity:calc(.35 + var(--p,1) * .65)}
+
+/* reveals */
+html.js .rv{opacity:0;translate:0 28px;transition:opacity .9s var(--ease) calc(var(--i,0)*90ms),translate .9s var(--ease) calc(var(--i,0)*90ms),border-color .15s var(--ease),background-color .15s var(--ease)}
+html.js .rv.seen{opacity:1;translate:none}
+.frame{position:relative}
+html.js .wcard .shot,html.js .wcard .empty{clip-path:inset(100% 0 0 0);scale:1.1;transition:clip-path 1.2s var(--ease) calc(.15s + var(--i,0)*90ms),scale 1.6s var(--ease) calc(.15s + var(--i,0)*90ms),opacity .2s var(--ease)}
+html.js .wcard.seen .shot,html.js .wcard.seen .empty{clip-path:inset(0);scale:1}
+html.js .wcard.seen:hover .shot{scale:1.035;transition:scale .8s var(--ease),opacity .2s var(--ease)}
+html.js .ticket{opacity:0;translate:0 40px;rotate:6deg;transition:opacity .8s var(--ease) .2s,translate 1s var(--ease) .2s,rotate 1.1s var(--ease) .2s}
+html.js .ticket.seen{opacity:1;translate:none;rotate:0deg}
+html.js .ticket .steps span{transform:scaleX(0);transform-origin:right;transition:transform .7s var(--ease)}
+html.js .ticket.seen .steps span{transform:none}
+.ticket .steps span:nth-child(1){transition-delay:.9s}
+.ticket .steps span:nth-child(2){transition-delay:1.5s}
+.ticket .steps span:nth-child(3){transition-delay:2.1s}
+.svc .ic{transition:color .2s var(--ease),border-color .2s var(--ease),transform .4s var(--ease)}
+.svc:hover .ic{color:var(--text);border-color:var(--line-2);transform:translateY(-2px)}
+.btn svg{transition:transform .25s var(--ease)}
+.btn-primary:hover svg.flip{transform:scaleX(-1) translateX(4px)}
+.nav{transition:transform .45s var(--ease),background-color .3s var(--ease)}
+.nav.hide{transform:translateY(-100%)}
+.nav.scrolled{background:rgba(11,13,20,.94)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html.js .w>span,html.js .intro,html.js .lid,html.js .base,html.js .phone,html.js .caption,html.js .rv,html.js .ticket,html.js .ticket .steps span{transform:none;translate:none;rotate:none;opacity:1}
+  html.js .screen::after{opacity:0}
+  html.js .wcard .shot,html.js .wcard .empty{clip-path:none;scale:1}
+  .stage,.hero-text{transform:none;opacity:1}
+  .word span{transform:none;opacity:1}
+  .sw{color:var(--text)}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* responsive */
 @media (max-width:980px){
@@ -247,23 +322,24 @@ footer{border-top:1px solid var(--line);overflow:hidden}
 </header>
 
 <main>
-<section class="hero" id="top">
+<section class="hero" id="top" data-scroll="exit">
   <div class="wrap">
     <div class="hero-text">
-      <p class="status in" style="margin:0"><i aria-hidden="true"></i>פנויים לפרויקטים חדשים</p>
-      <h1 class="in" style="animation-delay:.05s">אתרים ואפליקציות לעסקים, <em>שעובדים כל יום</em></h1>
-      <p class="lead in" style="animation-delay:.1s">מתפריט דיגיטלי לבית קפה ועד הזמנות ותשלום בפיצרייה. מעצבים, בונים, מעלים לאוויר ונשארים לתחזוקה, עם איש קשר אחד שזמין לכם.</p>
-      <div class="actions in" style="animation-delay:.15s">
+      <p class="status intro" style="margin:0;--d:.05s"><i aria-hidden="true"></i>פנויים לפרויקטים חדשים</p>
+      <h1>אתרים ואפליקציות לעסקים, <em>שעובדים כל יום</em></h1>
+      <p class="lead intro" style="--d:.55s">מתפריט דיגיטלי לבית קפה ועד הזמנות ותשלום בפיצרייה. מעצבים, בונים, מעלים לאוויר ונשארים לתחזוקה, עם איש קשר אחד שזמין לכם.</p>
+      <div class="actions intro" style="--d:.7s">
         <a class="btn btn-primary" href="#contact">לקבלת הצעת מחיר
           <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-secondary" href="#work">לראות עבודות</a>
       </div>
     </div>
 
-    <div class="stage in" style="animation-delay:.2s" aria-roledescription="carousel" aria-label="עבודות נבחרות">
+    <div class="stage" aria-roledescription="carousel" aria-label="עבודות נבחרות">
+      <div class="rig">
       <div class="laptop">
         <div class="lid">
-          <div class="screen">
+          <div class="screen"><span class="glare" aria-hidden="true"></span>
             <img class="on" src="assets/work/lamma.webp" alt="אתר LAMMA Cafe במחשב" width="1280" height="800" fetchpriority="high">
             <img src="assets/work/pizza-sosi.webp" alt="אתר ההזמנות של פיצה סוסי במחשב" width="1280" height="800" loading="lazy">
             <img src="assets/work/elite-recruit.webp" alt="Elite Recruit במחשב" width="1280" height="800" loading="lazy">
@@ -277,6 +353,7 @@ footer{border-top:1px solid var(--line);overflow:hidden}
           <img src="assets/work/pizza-sosi-m.webp" alt="אתר ההזמנות של פיצה סוסי בטלפון" width="360" height="779" loading="lazy">
           <img src="assets/work/elite-recruit-m.webp" alt="Elite Recruit בטלפון" width="360" height="779" loading="lazy">
         </div>
+      </div>
       </div>
       <div class="caption">
         <div class="name" aria-live="polite">
@@ -305,7 +382,7 @@ footer{border-top:1px solid var(--line);overflow:hidden}
 <section class="block statement">
   <div class="wrap">
     <span class="mono">איך אנחנו עובדים</span>
-    <p class="fill">כל פרויקט נבנה מאפס, לפי העסק שלכם. כל שינוי עולה קודם לאתר בדיקה, ורק אחרי שאישרתם הוא מגיע ללקוחות.</p>
+    <p id="statement">כל פרויקט נבנה מאפס, לפי העסק שלכם. כל שינוי עולה קודם לאתר בדיקה, ורק אחרי שאישרתם הוא מגיע ללקוחות.</p>
   </div>
 </section>
 
@@ -323,7 +400,7 @@ footer{border-top:1px solid var(--line);overflow:hidden}
           <p>תפריט או קטלוג, סל קניות, תשלום מאובטח ועדכון ללקוח בוואטסאפ על מצב ההזמנה. במטבח רואים כל הזמנה חדשה בזמן אמת.</p>
           <span class="mono ex">כמו בפיצה סוסי</span>
         </div>
-        <div class="ticket" aria-label="דוגמה להזמנה">
+        <div class="ticket" id="ticket" aria-label="דוגמה להזמנה">
           <div class="top"><b>הזמנה חדשה</b><span dir="ltr">#1042 · 19:42</span></div>
           <ul>
             <li><span>פיצה משפחתית, זיתים ובצל</span><span dir="ltr">₪68</span></li>
@@ -439,11 +516,12 @@ footer{border-top:1px solid var(--line);overflow:hidden}
       <h2>מרעיון לאוויר, בחמישה צעדים</h2>
       <p>אתם יודעים בכל רגע איפה הפרויקט עומד, ושום דבר לא עולה ללקוחות בלי האישור שלכם.</p>
     </div>
-    <ol>
+    <div class="track" id="track" aria-hidden="true"><i></i></div>
+    <ol id="steps">
       <li class="rv"><span class="mono">01</span><b>שיחת היכרות</b><span class="t">מבינים את העסק, את הלקוחות ומה המטרה.</span></li>
       <li class="rv"><span class="mono">02</span><b>הצעת מחיר מפורטת</b><span class="t">כל רכיב ומחירו, בלי הפתעות בהמשך.</span></li>
       <li class="rv"><span class="mono">03</span><b>עיצוב ואישור</b><span class="t">רואים איך זה ייראה במחשב ובנייד, לפני הקוד.</span></li>
-      <li class="rv key"><span class="mono">04</span><b>פיתוח באתר בדיקה</b><span class="t">כל שינוי עולה קודם לבדיקה, ואתם מאשרים.</span>
+      <li class="rv"><span class="mono">04</span><b>פיתוח באתר בדיקה</b><span class="t">כל שינוי עולה קודם לבדיקה, ואתם מאשרים.</span>
         <span class="envs" dir="ltr"><span>test</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>live</span></span></li>
       <li class="rv"><span class="mono">05</span><b>עולים לאוויר</b><span class="t">השקה, דומיין, וליווי שוטף אחרי העלייה.</span></li>
     </ol>
@@ -483,7 +561,7 @@ footer{border-top:1px solid var(--line);overflow:hidden}
 </main>
 
 <footer>
-  <div class="word" dir="ltr" aria-hidden="true">ESH</div>
+  <div class="word" id="word" dir="ltr" aria-hidden="true"><span style="--i:0">E</span><span style="--i:1">S</span><span style="--i:2">H</span></div>
   <div class="wrap foot">
     <a class="brand" href="#top" aria-label="ESH – לראש הדף"><img src="assets/esh-mark.png" alt="" width="20" height="24" loading="lazy"><bdi class="mono" dir="ltr" style="color:var(--text-2)">Eran Sara Hamdan · Websites &amp; Applications</bdi></a>
     <span class="mono">© 2026 כל הזכויות שמורות</span>
@@ -499,7 +577,37 @@ footer{border-top:1px solid var(--line);overflow:hidden}
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // עבודות מתחלפות במחשב ובטלפון
+  var root = document.documentElement;
+  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // ---- כותרת: מילה אחרי מילה ----
+  var h1 = document.querySelector('h1'), wi = 0;
+  (function split(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+      if (n.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span'); w.className = 'w';
+          var inner = document.createElement('span'); inner.textContent = part; inner.style.setProperty('--i', wi++);
+          w.appendChild(inner); frag.appendChild(w);
+        });
+        n.parentNode.replaceChild(frag, n);
+      } else if (n.nodeType === 1) split(n);
+    });
+  })(h1);
+
+  // ---- משפט שנחשף מילה אחרי מילה בגלילה ----
+  var st = document.getElementById('statement'), sw = [];
+  st.innerHTML = st.textContent.trim().split(/\s+/).map(function (w) { return '<span class="sw">' + w + '</span>'; }).join(' ');
+  sw = st.querySelectorAll('.sw');
+
+  // ---- פתיחה ----
+  function ready() { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); }); }
+  if (document.fonts && document.fonts.ready) { Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 900); })]).then(ready); } else ready();
+
+  // ---- עבודות מתחלפות במחשב ובטלפון ----
   var items = [
     { name: 'LAMMA Cafe', meta: 'Next.js · digital menu · admin' },
     { name: 'פיצה סוסי', meta: 'pizza-sosi.co.il' },
@@ -507,21 +615,95 @@ footer{border-top:1px solid var(--line);overflow:hidden}
   ];
   var lap = document.querySelectorAll('.screen img'), ph = document.querySelectorAll('.pscreen img');
   var dots = document.querySelectorAll('.dots button'), capName = document.getElementById('capName'), capAddr = document.getElementById('capAddr');
-  var cur = 0, timer = 0;
-  function show(i) {
-    cur = i;
-    [lap, ph].forEach(function (set) { set.forEach(function (im, k) { im.classList.toggle('on', k === i); }); });
-    dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-    capName.textContent = items[i].name; capAddr.textContent = items[i].meta;
-    capName.dir = /[a-z]/i.test(items[i].name) ? 'ltr' : 'rtl';
+  var stage = document.querySelector('.stage'), cur = 0;
+  function swap(set, i, delay) {
+    var next = set[i];
+    setTimeout(function () {
+      if (reduce) { set.forEach(function (im, k) { im.classList.toggle('on', k === i); }); return; }
+      next.classList.add('enter');
+      next.addEventListener('animationend', function done() {
+        next.removeEventListener('animationend', done);
+        set.forEach(function (im, k) { im.classList.toggle('on', k === i); });
+        next.classList.remove('enter');
+      });
+    }, delay);
   }
-  function start() { if (!reduce) { clearInterval(timer); timer = setInterval(function () { show((cur + 1) % items.length); }, 4500); } }
-  dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); start(); }); });
-  var stage = document.querySelector('.stage');
-  stage.addEventListener('pointerenter', function () { clearInterval(timer); });
-  stage.addEventListener('pointerleave', start);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) clearInterval(timer); else start(); });
-  start();
+  function show(i) {
+    if (i === cur) return;
+    cur = i;
+    swap(lap, i, 0); swap(ph, i, 140);
+    dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    capName.style.opacity = capAddr.style.opacity = 0;
+    setTimeout(function () {
+      capName.textContent = items[i].name; capAddr.textContent = items[i].meta;
+      capName.dir = /[a-z]/i.test(items[i].name) ? 'ltr' : 'rtl';
+      capName.style.opacity = capAddr.style.opacity = 1;
+    }, 250);
+  }
+  capName.style.transition = capAddr.style.transition = 'opacity .25s';
+  dots.forEach(function (d, k) {
+    d.addEventListener('click', function () { show(k); });
+    d.querySelector('span').addEventListener('animationend', function () { if (!reduce) show((k + 1) % items.length); });
+  });
+  if (reduce) dots.forEach(function (d) { d.querySelector('span').style.setProperty('--x', 0); });
+  stage.addEventListener('pointerenter', function () { stage.classList.add('paused'); });
+  stage.addEventListener('pointerleave', function () { stage.classList.remove('paused'); });
+
+  // ---- הטיה תלת־ממדית וברק על המסך לפי העכבר ----
+  var rig = document.querySelector('.rig'), glare = document.querySelector('.glare');
+  if (finePointer && !reduce) {
+    stage.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      rig.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
+      rig.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+      glare.style.setProperty('--gx', (x * 60).toFixed(1) + '%');
+    });
+    stage.addEventListener('pointerleave', function () {
+      rig.style.setProperty('--ry', '0deg'); rig.style.setProperty('--rx', '0deg'); glare.style.setProperty('--gx', '0%');
+    });
+  }
+
+  // ---- הופעה בגלילה ----
+  document.querySelectorAll('.grid, .cards, #steps, .head, .contact .wrap').forEach(function (g) {
+    var k = 0; Array.prototype.forEach.call(g.children, function (c) { if (c.classList.contains('rv')) c.style.setProperty('--i', k++); });
+  });
+  var targets = document.querySelectorAll('.rv, #ticket');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: .08 });
+    targets.forEach(function (t) { io.observe(t); });
+  } else targets.forEach(function (t) { t.classList.add('seen'); });
+
+  // ---- אפקטים צמודי גלילה ----
+  var hero = document.querySelector('.hero'), track = document.getElementById('track'), steps = document.querySelectorAll('#steps li');
+  var word = document.getElementById('word'), nav = document.querySelector('.nav'), lastY = window.scrollY, ticking = false;
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function frame() {
+    ticking = false;
+    var vh = window.innerHeight, y = window.scrollY;
+    if (!reduce) {
+      var hr = hero.getBoundingClientRect();
+      hero.style.setProperty('--p', clamp(-hr.top / hr.height).toFixed(3));
+
+      var sr = st.getBoundingClientRect(), sp = clamp((vh * .85 - sr.top) / (vh * .55)), lit = Math.round(sp * sw.length);
+      for (var i = 0; i < sw.length; i++) sw[i].classList.toggle('lit', i < lit);
+
+      var tr = track.getBoundingClientRect(), tp = clamp((vh * .8 - tr.top) / (vh * .45));
+      track.style.setProperty('--p', tp.toFixed(3));
+      steps.forEach(function (li, k) { li.classList.toggle('lit', tp >= (k + .4) / steps.length); });
+
+      var wr = word.getBoundingClientRect();
+      word.style.setProperty('--p', clamp((vh - wr.top) / (wr.height * 1.2)).toFixed(3));
+    }
+    nav.classList.toggle('scrolled', y > 8);
+    nav.classList.toggle('hide', y > lastY && y > 640);
+    lastY = y;
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  window.addEventListener('resize', frame);
+  frame();
 
   // קישורי יצירת קשר
   var wa = document.getElementById('waLink'), ml = document.getElementById('mailLink');
