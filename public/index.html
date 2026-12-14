@@ -16,115 +16,170 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="image" href="assets/work/lamma.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Krona+One&amp;family=Rubik:wght@400;500;600&amp;family=Heebo:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Krona+One&amp;family=Rubik:wght@400;500;600;700&amp;family=Heebo:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   --deep:#07080D; --bg:#0B0D14; --card:#11141C; --raised:#1A1E28;
   --line:rgba(238,240,245,.08); --line-2:rgba(238,240,245,.14);
   --text:#EEF0F5; --text-2:#A3A9B8; --muted:#7A8296;
-  --accent:#FD5020; --accent-press:#E5461A; --ok:#4CC38A;
-  --ease:cubic-bezier(.22,1,.36,1);
-  --sans:Heebo,system-ui,sans-serif; --display:Rubik,Heebo,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --accent:#FD5020; --ok:#4CC38A;
+  --ease:cubic-bezier(.22,1,.36,1); --ease-io:cubic-bezier(.76,0,.24,1);
+  --sans:Heebo,system-ui,sans-serif; --display:Rubik,Heebo,sans-serif; --mono:"JetBrains Mono",Heebo,system-ui,sans-serif; --latin:"Krona One",Rubik,sans-serif;
+  --navh:64px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.7;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-img{display:block;max-width:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
 a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
 ::selection{background:var(--accent);color:var(--bg)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1200px;margin-inline:auto;padding-inline:24px}
-.mono{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums}
-bdi.mono{unicode-bidi:isolate}
+.wrap{max-width:1280px;margin-inline:auto;padding-inline:clamp(20px,4vw,48px)}
+.mono{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+bdi{unicode-bidi:isolate}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* nav */
-.nav{position:sticky;top:0;z-index:20;background:rgba(11,13,20,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.nav .wrap{height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+/* ===== loader ===== */
+.loader{display:none}
+html.js .loader{display:flex;position:fixed;inset:0;z-index:100;background:var(--deep);flex-direction:column;justify-content:space-between;padding:clamp(20px,4vw,48px);clip-path:inset(0 0 0 0);transition:clip-path 1s var(--ease-io)}
+html.js .loader.out{clip-path:inset(0 0 100% 0)}
+.loader .lt{display:flex;justify-content:space-between;align-items:center}
+.loader .lt img{height:28px;width:auto}
+.loader .lb{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.loader .pct{font-family:var(--latin);font-size:clamp(72px,16vw,220px);line-height:.8;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.loader .bar{position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:right}
+html.js body.locked{overflow:hidden}
+
+/* ===== cursor ===== */
+.cur{position:fixed;top:0;left:0;z-index:90;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .3s}
+.cur.on{opacity:1}
+.cur.big{width:56px;height:56px;margin:-28px 0 0 -28px}
+
+/* ===== progress + nav ===== */
+.prog{position:fixed;top:0;inset-inline:0;height:2px;z-index:30;pointer-events:none}
+.prog i{display:block;height:100%;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:right}
+.nav{position:fixed;top:0;inset-inline:0;z-index:20;transition:transform .45s var(--ease),background-color .3s var(--ease),border-color .3s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(11,13,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:var(--line)}
+.nav.hide{transform:translateY(-100%)}
+.nav .wrap{height:var(--navh);display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:12px}
-.brand img{height:32px;width:auto}
-.brand b{font-family:"Krona One",var(--display);font-weight:400;font-size:16px;line-height:1;letter-spacing:.04em}
+.brand img{height:30px;width:auto}
+.brand b{font-family:var(--latin);font-weight:400;font-size:15px;line-height:1;letter-spacing:.04em}
 .links{display:flex;align-items:center;gap:4px}
-.links a.l{padding:8px 12px;border-radius:8px;font-size:15px;color:var(--text-2);transition:color .15s var(--ease),background-color .15s var(--ease)}
-.links a.l:hover{color:var(--text);background:var(--raised)}
+.links a.l{position:relative;padding:8px 12px;font-size:15px;color:var(--text-2);transition:color .2s var(--ease)}
+.links a.l::after{content:"";position:absolute;inset-inline:12px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.links a.l:hover{color:var(--text)}
+.links a.l:hover::after{transform:scaleX(1);transform-origin:right}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding-inline:20px;border-radius:10px;font-family:var(--display);font-weight:500;font-size:16px;white-space:nowrap;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease);cursor:pointer;border:0}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:var(--accent);color:#0B0D14;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-.btn-primary:hover{background:#FF6230}
-.btn-secondary{background:var(--raised);color:var(--text);border:1px solid var(--line-2)}
-.btn-secondary:hover{background:#222735}
-.btn-sm{height:36px;padding-inline:16px;font-size:14px;border-radius:8px}
-.btn svg{width:18px;height:18px;flex:none}
-.flip{transform:scaleX(-1)}
+/* ===== buttons ===== */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding-inline:24px;border-radius:999px;font-family:var(--display);font-weight:500;font-size:16px;white-space:nowrap;cursor:pointer;border:0;overflow:hidden;isolation:isolate;transition:transform .2s var(--ease),color .3s var(--ease),border-color .3s}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;transform:translateY(101%);transition:transform .45s var(--ease)}
+.btn:hover::before{transform:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#0B0D14}
+.btn-primary::before{background:var(--text)}
+.btn-secondary{background:rgba(238,240,245,.04);color:var(--text);border:1px solid var(--line-2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn-secondary::before{background:var(--text)}
+.btn-secondary:hover{color:var(--bg);border-color:var(--text)}
+.btn-sm{height:38px;padding-inline:18px;font-size:14px}
+.btn svg{width:18px;height:18px;flex:none;transition:transform .3s var(--ease)}
+.btn:hover svg.arr{transform:translateX(-4px)}
 
-/* hero */
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.hero .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:48px;padding-block:96px 112px;min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
-.hero-text{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2)}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-h1{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(38px,5.2vw,64px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+/* ===== hero ===== */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;overflow:hidden;background:var(--bg)}
+#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero.nofx{background:radial-gradient(60% 50% at 25% 75%,rgba(253,80,32,.28),transparent 70%),radial-gradient(40% 40% at 80% 20%,rgba(253,80,32,.08),transparent 70%),var(--bg)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,13,20,.55) 0%,transparent 28%,transparent 62%,var(--bg) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding-top:calc(var(--navh) + 40px);padding-bottom:40px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2);margin:0}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(76,195,138,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(76,195,138,0)}100%{box-shadow:0 0 0 0 rgba(76,195,138,0)}}
+h1{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(46px,9.2vw,148px);line-height:.98;letter-spacing:-.025em}
+h1 .ln{display:block}
 h1 em{font-style:normal;color:var(--accent)}
-.lead{margin:0;max-width:36rem;font-size:19px;line-height:1.7;color:var(--text-2)}
-.actions{display:flex;flex-wrap:wrap;gap:12px;padding-top:8px}
+.hero .bottom{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 64px;align-items:end}
+.ask{display:flex;flex-direction:column;gap:20px}
+.ask .q{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(22px,2.4vw,32px);line-height:1.3;display:flex;flex-wrap:wrap;gap:0 .3em;align-items:baseline}
+.rot{position:relative;display:inline-grid;overflow:hidden;color:var(--accent);vertical-align:bottom;height:1.3em}
+.rot span{grid-area:1/1;transform:translateY(105%);transition:transform .7s var(--ease)}
+.rot span.on{transform:none}
+.rot span.off{transform:translateY(-105%)}
+.lead{margin:0;max-width:34rem;font-size:18px;line-height:1.7;color:var(--text-2)}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.scrollhint{display:flex;align-items:center;gap:12px}
+.scrollhint .ln{position:relative;width:1px;height:40px;background:var(--line-2);overflow:hidden}
+.scrollhint .ln::after{content:"";position:absolute;inset:0;background:var(--text);animation:drip 2s var(--ease-io) infinite}
+@keyframes drip{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
 
-.stage{flex:1 1 560px;min-width:0;position:relative;padding-block-end:24px}
-.laptop{position:relative;margin-inline-start:48px}
-.lid{background:#1C2030;border:1px solid var(--line-2);border-radius:16px;padding:10px;box-shadow:0 40px 80px -32px rgba(0,0,0,.7)}
-.screen{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:var(--deep)}
-.screen img,.pscreen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease)}
-.screen img.on,.pscreen img.on{opacity:1}
-.base{height:14px;margin-inline:-6%;border-radius:2px 2px 14px 14px;background:linear-gradient(#2A2F3D,#1A1E28);border:1px solid var(--line);border-top:0}
-.base::after{content:"";display:block;width:16%;height:5px;margin:0 auto;border-radius:0 0 6px 6px;background:#12151E}
-.phone{position:absolute;inset-inline-start:0;bottom:0;width:27%;max-width:180px;padding:7px;border-radius:30px;background:#05060A;border:1px solid var(--line-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
-.pscreen{position:relative;aspect-ratio:390/844;border-radius:23px;overflow:hidden;background:var(--deep)}
-.caption{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;margin-inline-start:calc(27% + 24px)}
-.caption .name{display:flex;flex-direction:column;gap:2px;min-width:0}
-.caption .name b{font-family:var(--display);font-weight:500;font-size:15px;line-height:22px}
-.dots{display:flex;gap:6px;flex:none}
-.dots button{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.dots button span{display:block;width:20px;height:3px;border-radius:2px;background:var(--line-2);transition:background-color .2s var(--ease)}
-.dots button[aria-current="true"] span{background:var(--text)}
+/* intro */
+html.js .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+html.js .w>span{display:inline-block;transform:translateY(110%) rotate(4deg);transform-origin:100% 0;transition:transform 1.2s var(--ease) calc(var(--i,0)*.08s)}
+html.ready .w>span{transform:none}
+html.js .intro{opacity:0;translate:0 20px;transition:opacity 1s var(--ease) var(--d,0s),translate 1s var(--ease) var(--d,0s)}
+html.ready .intro{opacity:1;translate:none}
+html.js #fx{opacity:0;transition:opacity 1.6s var(--ease)}
+html.ready #fx{opacity:1}
 
-/* stack strip */
-.stack{border-bottom:1px solid var(--line)}
-.stack .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding-block:24px}
-.stack ul{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;padding:0;list-style:none}
-.stack li{font-family:var(--mono);font-size:13px;color:var(--text-2)}
+/* ===== marquee ===== */
+.marq{border-block:1px solid var(--line);overflow:hidden;padding-block:22px;background:var(--bg)}
+.marq .tr{display:flex;width:max-content;animation:marq 38s linear infinite}
+.marq:hover .tr{animation-play-state:paused}
+.marq ul{display:flex;align-items:center;margin:0;padding:0;list-style:none}
+.marq li{display:flex;align-items:center;gap:40px;padding-inline-end:40px;font-family:var(--latin);font-size:clamp(18px,2vw,26px);color:var(--text-2);white-space:nowrap}
+.marq li::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+@keyframes marq{to{transform:translateX(-50%)}}
 
-/* sections */
-section.block{padding-block:128px}
-.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 48px;margin-bottom:48px}
-h2{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(30px,3.6vw,44px);line-height:1.15;letter-spacing:-.01em}
-.head p{margin:0;max-width:28rem;color:var(--text-2);font-size:17px}
+/* ===== sections ===== */
+section.block{padding-block:clamp(88px,12vw,160px)}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--accent)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 48px;margin-bottom:clamp(40px,6vw,72px)}
+h2{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(36px,5.4vw,76px);line-height:1.02;letter-spacing:-.02em}
+h2 em{font-style:normal;color:var(--accent)}
+.head p{margin:0;max-width:26rem;color:var(--text-2);font-size:17px}
 
-.statement p{margin:0;max-width:56rem;font-family:var(--display);font-weight:500;font-size:clamp(26px,3.4vw,42px);line-height:1.35;color:var(--text)}
-.statement .mono{display:block;margin-bottom:24px}
+.statement p{margin:0;max-width:62rem;font-family:var(--display);font-weight:500;font-size:clamp(28px,4vw,54px);line-height:1.25;letter-spacing:-.01em}
+.sw{color:#2A303D;transition:color .4s var(--ease)}
+.sw.lit{color:var(--text)}
 
-/* services */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.svc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
-.svc:hover{border-color:var(--line-2);background:#141823}
-.svc .ic{width:40px;height:40px;border-radius:10px;background:var(--raised);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--text-2)}
-.svc .ic svg{width:18px;height:18px}
-.svc h3{margin:4px 0 0;font-family:var(--display);font-weight:500;font-size:19px;line-height:1.35}
-.svc p{margin:0;font-size:15px;line-height:1.65;color:var(--text-2)}
-.svc .ex{margin-top:auto;padding-top:8px}
-.svc.wide{grid-column:span 2;flex-direction:row;gap:32px;align-items:stretch}
-.svc.wide .txt{flex:1 1 0;display:flex;flex-direction:column;gap:12px}
-.svc.full{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 20px}
-.svc.full h3{margin:0}
-.svc.full .ex{margin:0;padding:0}
-.svc.full p{grid-column:2}
-.svc.full .ic{grid-row:span 2}
-.svc.full .ex{grid-column:3;grid-row:1/span 2}
+/* ===== services (pinned) ===== */
+.svcs{position:relative;height:calc(var(--n,5) * 85vh + 100vh)}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;padding-top:calc(var(--navh) + 24px);padding-bottom:32px}
+.pin .wrap{width:100%;flex:1;display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(32px,5vw,80px);min-height:0}
+.idx{display:flex;flex-direction:column;justify-content:space-between;padding-block:8px}
+.idx ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.idx li button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:8px 0;font-size:15px;color:var(--muted);transition:color .3s var(--ease)}
+.idx li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.idx li button .mono{transition:color .3s}
+.idx li button i{display:block;width:0;height:1px;background:var(--accent);transition:width .4s var(--ease)}
+.idx li.on button{color:var(--text)}
+.idx li.on button i{width:20px}
+.idx li.on button .mono{color:var(--accent)}
+.count{font-family:var(--mono);font-size:14px;color:var(--text-2)}
+.count b{font-weight:500;color:var(--text)}
+.panels{position:relative;min-height:0}
+.panel{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(24px,4vw,64px);align-items:center;visibility:hidden;transition:visibility 0s .7s}
+.panel.on{visibility:visible;transition:none}
+.panel .num{position:absolute;inset-inline-start:-.04em;top:-.12em;font-family:var(--latin);font-size:clamp(140px,22vw,340px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(238,240,245,.06);pointer-events:none;user-select:none}
+.pt{position:relative;display:flex;flex-direction:column;gap:20px}
+.pt h3{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(32px,4.2vw,60px);line-height:1.05;letter-spacing:-.02em}
+.pt p{margin:0;max-width:30rem;font-size:18px;line-height:1.7;color:var(--text-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);color:var(--text-2)}
+.pv{position:relative;height:100%;max-height:560px;border-radius:24px;overflow:hidden;background:radial-gradient(80% 80% at 30% 100%,rgba(253,80,32,.22),transparent 60%),var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:clamp(20px,3vw,40px)}
+html.js .panel .pt>*{opacity:0;translate:0 40px;transition:opacity .5s var(--ease),translate .5s var(--ease)}
+html.js .panel.on .pt>*{opacity:1;translate:none;transition:opacity .9s var(--ease) calc(.15s + var(--k,0)*.08s),translate .9s var(--ease) calc(.15s + var(--k,0)*.08s)}
+html.js .panel .pv{clip-path:inset(100% 0 0 0 round 24px);transition:clip-path .6s var(--ease-io)}
+html.js .panel.on .pv{clip-path:inset(0 0 0 0 round 24px);transition:clip-path 1.1s var(--ease-io) .05s}
+html.js .panel .num{opacity:0;transition:opacity .5s}
+html.js .panel.on .num{opacity:1;transition:opacity 1.2s .2s}
 
-/* order ticket (the moment) */
-.ticket{flex:0 0 260px;align-self:center;background:#F4F1EA;color:#1A1712;border-radius:12px;padding:20px;box-shadow:0 24px 48px -20px rgba(0,0,0,.8);transform:rotate(-2deg);font-size:14px;line-height:20px}
+/* visual: ticket */
+.ticket{width:min(300px,100%);background:#F4F1EA;color:#1A1712;border-radius:14px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);rotate:-3deg;font-size:14px;line-height:20px}
 .ticket .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px dashed rgba(26,23,18,.25)}
 .ticket .top b{font-family:var(--display);font-weight:600;font-size:15px}
 .ticket .top span{font-family:var(--mono);font-size:12px;color:#6B6458}
@@ -132,323 +187,389 @@ h2{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(30px,3.6v
 .ticket li{display:flex;justify-content:space-between;gap:12px}
 .ticket li span:last-child,.ticket .sum span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .ticket .sum{display:flex;justify-content:space-between;padding-top:12px;font-weight:500}
-.steps{display:flex;gap:4px;margin-top:16px}
-.steps span{flex:1;height:4px;border-radius:2px;background:rgba(26,23,18,.12)}
-.steps span.done{background:#1A1712}
-.steps span.now{background:var(--accent)}
+.ticket .steps{display:flex;gap:4px;margin-top:16px}
+.ticket .steps span{flex:1;height:4px;border-radius:2px;background:rgba(26,23,18,.12);position:relative;overflow:hidden}
+.ticket .steps span::after{content:"";position:absolute;inset:0;transform:scaleX(0);transform-origin:right;transition:transform .7s var(--ease)}
+.ticket .steps span.done::after{background:#1A1712}
+.ticket .steps span.now::after{background:var(--accent)}
+.panel.on .ticket .steps span::after{transform:none}
+.panel.on .ticket .steps span:nth-child(1)::after{transition-delay:1s}
+.panel.on .ticket .steps span:nth-child(2)::after{transition-delay:1.6s}
 .ticket .st{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#6B6458}
 .ticket .st b{color:#1A1712;font-weight:500}
+.wa-pop{position:absolute;inset-inline-end:clamp(16px,4vw,48px);bottom:clamp(20px,4vw,48px);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#1F2C24;color:#DFF5E8;font-size:13px;box-shadow:0 20px 40px -12px rgba(0,0,0,.7);max-width:240px}
+.wa-pop i{flex:none;width:28px;height:28px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;color:#0B0D14}
+.wa-pop i svg{width:15px;height:15px}
+html.js .panel .wa-pop{opacity:0;translate:0 16px;transition:opacity .3s,translate .3s}
+html.js .panel.on .wa-pop{opacity:1;translate:none;transition:opacity .6s var(--ease) 2.2s,translate .6s var(--ease) 2.2s}
+.ticket-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 
-/* work */
+/* visual: browser */
+.bw{width:100%;max-width:640px;border-radius:12px;overflow:hidden;background:var(--deep);border:1px solid var(--line-2);box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.bw .bb{height:32px;display:flex;align-items:center;gap:6px;padding-inline:12px;border-bottom:1px solid var(--line)}
+.bw .bb i{width:9px;height:9px;border-radius:50%;background:var(--raised)}
+.bw .bb span{flex:1;margin-inline:12px;height:20px;border-radius:6px;background:var(--raised);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.bw img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.pv .mob{position:absolute;inset-inline-start:clamp(14px,3vw,36px);bottom:clamp(14px,3vw,36px);width:clamp(84px,11vw,150px);padding:5px;border-radius:22px;background:#05060A;border:1px solid var(--line-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.9)}
+.pv .mob img{border-radius:17px;aspect-ratio:390/844;width:100%;object-fit:cover;object-position:top}
+html.js .panel .mob{translate:0 60px;opacity:0;transition:translate .4s,opacity .4s}
+html.js .panel.on .mob{translate:none;opacity:1;transition:translate 1.1s var(--ease) .6s,opacity .8s var(--ease) .6s}
+
+/* visual: tv */
+.tv{width:100%;max-width:600px}
+.tv .scr{border:8px solid #05060A;border-radius:12px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.8);outline:1px solid var(--line-2)}
+.tv .scr img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.tv .stand{width:22%;height:12px;margin:0 auto;background:linear-gradient(#1A1E28,#0B0D14);clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+
+/* visual: dashboard */
+.dash{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--line-2);border-radius:16px;padding:22px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8);display:flex;flex-direction:column;gap:18px}
+.dash .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dash .kp div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dash .kp b{font-family:var(--mono);font-weight:500;font-size:clamp(13px,1.25vw,17px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dash .kp b.up{color:var(--ok)}
+.dash .kp span{font-size:12px;color:var(--muted)}
+.dash .ch{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:8px;border-bottom:1px solid var(--line)}
+.dash .ch span{flex:1;height:var(--h);border-radius:4px 4px 0 0;background:var(--raised);transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease)}
+.dash .ch span.hi{background:var(--accent)}
+.panel.on .dash .ch span{transform:none;transition:transform 1s var(--ease) calc(.5s + var(--k)*.06s)}
+.dash .ax{display:flex;justify-content:space-between;margin-top:-10px}
+
+/* visual: terminal */
+.term{width:100%;max-width:540px;background:#05060A;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.8);direction:ltr;text-align:left}
+.term .tb{height:32px;display:flex;align-items:center;gap:6px;padding-inline:12px;border-bottom:1px solid var(--line)}
+.term .tb i{width:9px;height:9px;border-radius:50%;background:var(--raised)}
+.term pre{margin:0;padding:18px 20px 22px;font-family:var(--mono);font-size:clamp(11px,1.1vw,13px);line-height:1.9;color:var(--text-2);white-space:pre-wrap}
+.term pre span{display:block}
+.term .c{color:var(--text)}
+.term .g{color:var(--ok)}
+.term .a{color:var(--accent)}
+html.js .term pre span{opacity:0;transition:opacity .2s}
+.panel.on .term pre span{opacity:1;transition:opacity .25s calc(.6s + var(--k)*.32s)}
+
+/* ===== work (stacked cards) ===== */
 .work{background:var(--deep);border-block:1px solid var(--line)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
-.wcard{display:flex;flex-direction:column;gap:16px}
-.frame{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:border-color .15s var(--ease)}
-.wcard:hover .frame{border-color:var(--line-2)}
-.bar{height:36px;display:flex;align-items:center;gap:12px;padding-inline:12px;border-bottom:1px solid var(--line)}
-.bar .addr{flex:1;height:22px;border-radius:6px;background:var(--raised);display:flex;align-items:center;justify-content:center}
-.frame .shot{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:opacity .2s var(--ease)}
-.wcard:hover .shot{opacity:.92}
-.empty{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:var(--card)}
-.empty b{font-family:var(--display);font-weight:500;font-size:28px;color:var(--text-2)}
-.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.meta h3{margin:0;font-family:var(--display);font-weight:500;font-size:19px}
-.meta span{font-size:13px;color:var(--muted)}
-.wcard p{margin:-8px 0 0;font-size:15px;line-height:1.6;color:var(--text-2)}
+.stack{display:flex;flex-direction:column;gap:clamp(24px,4vw,40px)}
+.wc{position:sticky;top:calc(var(--navh) + 20px + var(--i,0)*14px)}
+.wc-in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,40px);transform-origin:50% 0;transform:scale(var(--s,1));filter:brightness(var(--b,1));will-change:transform}
+.wc .tx{display:flex;flex-direction:column;gap:18px;min-width:0}
+.wc .tx .mono{font-size:13px;color:var(--accent)}
+.wc h3{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(32px,4.4vw,60px);line-height:1;letter-spacing:-.02em}
+.wc p{margin:0;font-size:17px;line-height:1.7;color:var(--text-2);max-width:30rem}
+.wc .url{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;color:var(--text-2)}
+.wc .url::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.wc .vis{position:relative;border-radius:16px;overflow:hidden;background:var(--deep);border:1px solid var(--line);aspect-ratio:16/10}
+.wc .vis>img{width:100%;height:100%;object-fit:cover;object-position:top;transition:scale 1.2s var(--ease)}
+.wc:hover .vis>img{scale:1.04}
+.wc .vis .mob{position:absolute;inset-inline-start:16px;bottom:16px;width:22%;padding:4px;border-radius:18px;background:#05060A;border:1px solid var(--line-2);box-shadow:0 20px 40px -12px rgba(0,0,0,.9)}
+.wc .vis .mob img{border-radius:14px;aspect-ratio:390/844;width:100%;object-fit:cover;object-position:top}
+.wc .vis.kit{display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 90% at 70% 100%,rgba(253,80,32,.35),transparent 65%),var(--deep)}
+.wc .vis.kit b{font-family:var(--latin);font-weight:400;font-size:clamp(28px,4vw,56px);letter-spacing:-.01em}
 
-/* process */
+/* ===== faq ===== */
+.faq .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(40px,6vw,96px);align-items:start}
+.faq .side{position:sticky;top:calc(var(--navh) + 40px);display:flex;flex-direction:column;gap:24px}
+.faq .side p{margin:0;color:var(--text-2);font-size:17px;max-width:24rem}
+.qa{border-top:1px solid var(--line-2)}
+.qa:last-child{border-bottom:1px solid var(--line-2)}
+.qa button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0;font-family:var(--display);font-weight:500;font-size:clamp(19px,1.8vw,24px);line-height:1.35;transition:color .25s}
+.qa button:hover{color:var(--accent)}
+.qa button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.qa .pm{position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);transition:background-color .3s,border-color .3s,rotate .5s var(--ease)}
+.qa .pm::before,.qa .pm::after{content:"";position:absolute;top:50%;left:50%;width:12px;height:1.5px;margin:-.75px 0 0 -6px;background:currentColor;transition:rotate .5s var(--ease)}
+.qa .pm::after{rotate:90deg}
+.qa.open .pm{background:var(--accent);border-color:var(--accent);color:var(--bg);rotate:180deg}
+.qa.open .pm::after{rotate:0deg}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{margin:0;padding-bottom:26px;max-width:40rem;color:var(--text-2);font-size:17px;line-height:1.75}
+
+/* ===== process ===== */
 .process ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-.process li{padding-top:20px;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:8px}
-.process li .mono{font-size:13px}
-.process li b{font-family:var(--display);font-weight:500;font-size:18px;line-height:1.4}
+.process li{padding-top:24px;display:flex;flex-direction:column;gap:8px}
+.process li .mono{font-size:13px;transition:color .4s var(--ease)}
+.process li b{font-family:var(--display);font-weight:500;font-size:19px;line-height:1.4;transition:color .4s var(--ease)}
 .process li span.t{font-size:15px;line-height:1.6;color:var(--text-2)}
-.process li.key{border-top-color:var(--accent)}
-.process li.key .mono{color:var(--accent)}
+html.js .process li b{color:var(--muted)}
+html.js .process li.lit b{color:var(--text)}
+html.js .process li.lit .mono{color:var(--accent)}
+.track{position:relative;height:1px;background:var(--line-2);margin-bottom:-1px}
+.track i{position:absolute;inset:0;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:right}
 .envs{display:flex;align-items:center;gap:8px;margin-top:4px}
 .envs span{font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line-2);color:var(--text-2)}
 .envs svg{width:14px;height:14px;color:var(--muted)}
 
-/* contact */
-.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start}
-.contact .info{display:flex;flex-direction:column;gap:24px;padding-top:8px}
+/* ===== contact ===== */
+.contact{background:var(--deep);border-top:1px solid var(--line)}
+.big-cta{display:block;margin-bottom:clamp(48px,7vw,96px);font-family:var(--display);font-weight:600;font-size:clamp(52px,11vw,180px);line-height:.95;letter-spacing:-.03em}
+.big-cta em{font-style:normal;color:var(--accent)}
+.contact .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,80px);align-items:start}
+.contact .info{display:flex;flex-direction:column;gap:24px}
 .contact .info p{margin:0;max-width:28rem;color:var(--text-2);font-size:17px}
-.reach{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.reach a{display:flex;align-items:center;gap:12px;height:52px;padding-inline:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:border-color .15s var(--ease),background-color .15s var(--ease)}
-.reach a:hover{border-color:var(--line-2);background:#141823}
-.reach a svg{width:18px;height:18px;color:var(--text-2);flex:none}
-.reach a span.k{color:var(--text-2);font-size:14px;min-width:64px}
-.reach a bdi{font-family:var(--mono);font-size:14px;color:var(--text)}
-form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.reach{display:flex;flex-direction:column}
+.reach a{display:flex;align-items:center;gap:16px;padding:22px 0;border-bottom:1px solid var(--line-2);transition:padding .4s var(--ease),color .25s}
+.reach a:first-child{border-top:1px solid var(--line-2)}
+.reach a:hover{padding-inline-start:12px;color:var(--accent)}
+.reach a svg{width:20px;height:20px;flex:none;color:var(--text-2)}
+.reach a .k{font-size:15px;color:var(--text-2);min-width:72px}
+.reach a bdi{font-family:var(--mono);font-size:clamp(14px,1.5vw,18px)}
+.reach a .go{margin-inline-start:auto;width:18px;height:18px;transition:transform .35s var(--ease)}
+.reach a:hover .go{transform:translate(-4px,-4px)}
+form{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:20px}
 label{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--text-2)}
-input,select,textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--text);background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:0 14px;height:48px;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
-textarea{height:auto;padding:12px 14px;resize:vertical;min-height:96px}
+input,select,textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--text);background:var(--raised);border:1px solid var(--line-2);border-radius:12px;padding:0 14px;height:50px;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+textarea{height:auto;padding:12px 14px;resize:vertical;min-height:100px}
 input:hover,select:hover,textarea:hover{border-color:rgba(238,240,245,.22)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:#1D2130}
 input[type=tel]{text-align:end}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.send{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+.send{display:flex;flex-direction:column;gap:10px;padding-top:4px}
 .send .btn{width:100%}
 #formMsg{margin:0;min-height:20px;font-size:14px;color:var(--text-2);text-align:center}
 
-/* footer */
-footer{border-top:1px solid var(--line);overflow:hidden}
-.word{font-family:"Krona One",var(--display);font-size:clamp(88px,20vw,300px);line-height:1;text-align:center;color:#151925;padding-top:64px;user-select:none;letter-spacing:.02em}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:24px 32px}
-.foot .brand img{height:24px}
-
-/* ===== motion ===== */
-.rig{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .6s var(--ease)}
-.stage{perspective:1600px}
-.laptop{perspective:1800px}
-.lid{position:relative;transform-origin:50% 100%}
-.screen::after{content:"";position:absolute;inset:0;z-index:4;background:#05060A;pointer-events:none}
-.glare{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.02) 55%,transparent 70%);transform:translateX(var(--gx,0%));transition:transform .6s var(--ease)}
-.screen img,.pscreen img{opacity:0;transition:none}
-.screen img.on,.pscreen img.on{opacity:1;z-index:1}
-.screen img.enter,.pscreen img.enter{opacity:1;z-index:2;animation:wipe 1s var(--ease) both}
-@keyframes wipe{from{clip-path:inset(0 0 0 100%);scale:1.06}to{clip-path:inset(0);scale:1}}
-.phone{bottom:-36px}
-.dots button span{position:relative;overflow:hidden}
-.dots button span::after{content:"";position:absolute;inset:0;background:var(--text);transform:scaleX(0);transform-origin:right}
-.dots button[aria-current="true"] span{background:var(--line-2)}
-.dots button[aria-current="true"] span::after{animation:prog 5s linear forwards}
-.stage.paused .dots button span::after{animation-play-state:paused}
-@keyframes prog{to{transform:scaleX(1)}}
-
-/* intro (only with js) */
-html.js .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
-html.js .w>span{display:inline-block;transform:translateY(110%);transition:transform 1.1s var(--ease) calc(.08s + var(--i,0)*.07s)}
-html.ready .w>span{transform:none}
-html.js .intro{opacity:0;translate:0 16px;transition:opacity .9s var(--ease) var(--d,0s),translate .9s var(--ease) var(--d,0s)}
-html.ready .intro{opacity:1;translate:none}
-html.js .lid{transform:rotateX(-96deg);transition:transform 1.6s cubic-bezier(.16,1,.3,1) .45s}
-html.ready .lid{transform:none}
-html.js .screen::after{transition:opacity .9s var(--ease) 1.5s}
-html.ready .screen::after{opacity:0}
-html.js .base{opacity:0;translate:0 12px;transition:opacity .7s var(--ease) .3s,translate .7s var(--ease) .3s}
-html.ready .base{opacity:1;translate:none}
-html.js .phone{opacity:0;translate:0 80px;rotate:-6deg;transition:opacity .9s var(--ease) 1.35s,translate 1.2s var(--ease) 1.35s,rotate 1.2s var(--ease) 1.35s}
-html.ready .phone{opacity:1;translate:none;rotate:0deg}
-html.js .caption{opacity:0;transition:opacity .8s var(--ease) 1.9s}
-html.ready .caption{opacity:1}
-html:not(.ready) .dots button span::after{animation-play-state:paused}
-
-/* scroll-linked */
-.hero{--p:0}
-.stage{transform:rotateX(calc(var(--p)*18deg)) scale(calc(1 - var(--p)*.1)) translateY(calc(var(--p)*80px));transform-origin:50% 0;will-change:transform}
-.hero-text{opacity:calc(1 - var(--p)*1.6);transform:translateY(calc(var(--p)*-60px))}
-.sw{color:#323949;transition:color .35s var(--ease)}
-.sw.lit{color:var(--text)}
-.track{position:relative;height:1px;background:var(--line-2);margin-bottom:-1px}
-.track i{position:absolute;inset:0;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:right}
-.process li{border-top-color:transparent}
-.process li .mono{transition:color .4s var(--ease)}
-.process li b{transition:color .4s var(--ease)}
-html.js .process li b{color:var(--muted)}
-html.js .process li.lit b{color:var(--text)}
-html.js .process li.lit .mono{color:var(--accent)}
-.word span{display:inline-block;transform:translateY(calc((1 - var(--p,1)) * (50% + var(--i,0) * 25%)));opacity:calc(.35 + var(--p,1) * .65)}
+/* ===== footer ===== */
+footer{background:var(--deep);overflow:hidden}
+.word{font-family:var(--latin);font-size:clamp(96px,26vw,400px);line-height:.8;text-align:center;color:#141824;padding-top:48px;user-select:none;letter-spacing:.01em;white-space:nowrap}
+.word span{display:inline-block;transform:translateY(calc((1 - var(--p,1)) * (40% + var(--i,0) * 25%)))}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:28px 36px;border-top:1px solid var(--line)}
+.foot .brand img{height:22px}
 
 /* reveals */
-html.js .rv{opacity:0;translate:0 28px;transition:opacity .9s var(--ease) calc(var(--i,0)*90ms),translate .9s var(--ease) calc(var(--i,0)*90ms),border-color .15s var(--ease),background-color .15s var(--ease)}
+html.js .rv{opacity:0;translate:0 32px;transition:opacity 1s var(--ease) calc(var(--i,0)*90ms),translate 1s var(--ease) calc(var(--i,0)*90ms)}
 html.js .rv.seen{opacity:1;translate:none}
-.frame{position:relative}
-html.js .wcard .shot,html.js .wcard .empty{clip-path:inset(100% 0 0 0);scale:1.1;transition:clip-path 1.2s var(--ease) calc(.15s + var(--i,0)*90ms),scale 1.6s var(--ease) calc(.15s + var(--i,0)*90ms),opacity .2s var(--ease)}
-html.js .wcard.seen .shot,html.js .wcard.seen .empty{clip-path:inset(0);scale:1}
-html.js .wcard.seen:hover .shot{scale:1.035;transition:scale .8s var(--ease),opacity .2s var(--ease)}
-html.js .ticket{opacity:0;translate:0 40px;rotate:6deg;transition:opacity .8s var(--ease) .2s,translate 1s var(--ease) .2s,rotate 1.1s var(--ease) .2s}
-html.js .ticket.seen{opacity:1;translate:none;rotate:0deg}
-html.js .ticket .steps span{transform:scaleX(0);transform-origin:right;transition:transform .7s var(--ease)}
-html.js .ticket.seen .steps span{transform:none}
-.ticket .steps span:nth-child(1){transition-delay:.9s}
-.ticket .steps span:nth-child(2){transition-delay:1.5s}
-.ticket .steps span:nth-child(3){transition-delay:2.1s}
-.svc .ic{transition:color .2s var(--ease),border-color .2s var(--ease),transform .4s var(--ease)}
-.svc:hover .ic{color:var(--text);border-color:var(--line-2);transform:translateY(-2px)}
-.btn svg{transition:transform .25s var(--ease)}
-.btn-primary:hover svg.flip{transform:scaleX(-1) translateX(4px)}
-.nav{transition:transform .45s var(--ease),background-color .3s var(--ease)}
-.nav.hide{transform:translateY(-100%)}
-.nav.scrolled{background:rgba(11,13,20,.94)}
 
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  html.js .w>span,html.js .intro,html.js .lid,html.js .base,html.js .phone,html.js .caption,html.js .rv,html.js .ticket,html.js .ticket .steps span{transform:none;translate:none;rotate:none;opacity:1}
-  html.js .screen::after{opacity:0}
-  html.js .wcard .shot,html.js .wcard .empty{clip-path:none;scale:1}
-  .stage,.hero-text{transform:none;opacity:1}
-  .word span{transform:none;opacity:1}
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  html.js .w>span,html.js .intro,html.js .rv,html.js .panel .pt>*,html.js .panel .mob,html.js .panel .wa-pop{transform:none;translate:none;opacity:1}
+  html.js .panel .pv{clip-path:none}
+  html.js #fx{opacity:1}
   .sw{color:var(--text)}
+  .word span{transform:none}
+  .wc-in{transform:none;filter:none}
 }
 
-/* responsive */
-@media (max-width:980px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .svc.wide{grid-column:span 2}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .process ol{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .contact .wrap{grid-template-columns:1fr;gap:40px}
+/* ===== responsive ===== */
+@media (max-width:1024px){
+  .pin .wrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:20px}
+  .idx{flex-direction:row;align-items:center;padding:0}
+  .idx ol{flex-direction:row;gap:6px}
+  .idx li button{padding:0}
+  .idx li button .lbl{display:none}
+  .idx li button i{display:none}
+  .idx li button .mono{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2)}
+  .idx li.on button .mono{border-color:var(--accent)}
+  .process ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}
+  .wc-in{grid-template-columns:1fr}
+  .wc .vis{order:-1}
 }
 @media (max-width:760px){
+  :root{--navh:60px}
   .links a.l{display:none}
-  section.block{padding-block:80px}
-  .hero .wrap{padding-block:48px 64px;gap:40px;min-height:0}
+  .hero .bottom{grid-template-columns:1fr;gap:28px}
+  .hero .top .mono{display:none}
+  .scrollhint{display:none}
   .lead{font-size:17px}
-  .laptop{margin-inline-start:24px}
-  .caption{margin-inline-start:calc(27% + 12px)}
-  .grid,.cards{grid-template-columns:1fr}
-  .svc.wide{grid-column:auto;flex-direction:column}
-  .svc.full{display:flex;align-items:stretch}
-  .ticket{flex-basis:auto;width:100%;max-width:300px;align-self:flex-start}
+  .actions .btn{flex:1 1 0;padding-inline:16px}
+  /* services: stacked, not pinned */
+  .svcs{height:auto}
+  .pin{position:relative;height:auto;overflow:visible;padding-block:0}
+  .pin .wrap{display:block}
+  .idx{display:none}
+  .panels{display:flex;flex-direction:column;gap:64px}
+  .panel{position:relative;inset:auto;visibility:visible;grid-template-columns:1fr;gap:28px}
+  .panel .num{font-size:120px;top:-.25em}
+  .pv{height:auto;min-height:340px}
+  .pt p{font-size:17px}
   .process ol{grid-template-columns:1fr}
+  .faq .wrap{grid-template-columns:1fr}
+  .faq .side{position:static}
+  .contact .grid2{grid-template-columns:1fr}
   .row2{grid-template-columns:1fr}
-  form{padding:24px}
+  .wc{top:calc(var(--navh) + 12px + var(--i,0)*10px)}
+  .wc-in{border-radius:22px;gap:20px}
+  .wc p{font-size:16px}
+  .wc .vis .mob{width:24%;inset-inline-start:10px;bottom:10px;border-radius:14px}
+  .wc .vis .mob img{border-radius:11px}
 }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="lt"><img src="assets/esh-mark.png" alt="" width="24" height="28"><span class="mono" dir="ltr">Websites &amp; Applications</span></div>
+  <div class="lb"><span class="mono">טוען…</span><span class="pct" id="pct" dir="ltr">0</span></div>
+  <i class="bar" id="lbar"></i>
+</div>
+<div class="cur" id="cur" aria-hidden="true"></div>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
 
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="ESH – לדף הבית">
-      <img src="assets/esh-mark.png" alt="" width="27" height="32">
+      <img src="assets/esh-mark.png" alt="" width="25" height="30">
       <b dir="ltr">ESH</b>
     </a>
     <nav class="links" aria-label="ניווט ראשי">
       <a class="l" href="#services">שירותים</a>
       <a class="l" href="#work">עבודות</a>
+      <a class="l" href="#faq">שאלות</a>
       <a class="l" href="#process">תהליך</a>
-      <a class="btn btn-secondary btn-sm" href="#contact">בואו נדבר</a>
+      <a class="btn btn-primary btn-sm" href="#contact">בואו נדבר</a>
     </nav>
   </div>
 </header>
 
 <main>
-<section class="hero" id="top" data-scroll="exit">
+<section class="hero" id="top">
+  <canvas id="fx" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="hero-text">
-      <p class="status intro" style="margin:0;--d:.05s"><i aria-hidden="true"></i>פנויים לפרויקטים חדשים</p>
-      <h1>אתרים ואפליקציות לעסקים, <em>שעובדים כל יום</em></h1>
-      <p class="lead intro" style="--d:.55s">מתפריט דיגיטלי לבית קפה ועד הזמנות ותשלום בפיצרייה. מעצבים, בונים, מעלים לאוויר ונשארים לתחזוקה, עם איש קשר אחד שזמין לכם.</p>
-      <div class="actions intro" style="--d:.7s">
-        <a class="btn btn-primary" href="#contact">לקבלת הצעת מחיר
-          <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-secondary" href="#work">לראות עבודות</a>
-      </div>
+    <div class="top intro" style="--d:.1s">
+      <p class="status"><i aria-hidden="true"></i>פנויים לפרויקטים חדשים</p>
+      <span class="mono" dir="ltr">ESH — Eran Sara Hamdan</span>
     </div>
-
-    <div class="stage" aria-roledescription="carousel" aria-label="עבודות נבחרות">
-      <div class="rig">
-      <div class="laptop">
-        <div class="lid">
-          <div class="screen"><span class="glare" aria-hidden="true"></span>
-            <img class="on" src="assets/work/lamma.webp" alt="אתר LAMMA Cafe במחשב" width="1280" height="800" fetchpriority="high">
-            <img src="assets/work/pizza-sosi.webp" alt="אתר ההזמנות של פיצה סוסי במחשב" width="1280" height="800" loading="lazy">
-            <img src="assets/work/elite-recruit.webp" alt="Elite Recruit במחשב" width="1280" height="800" loading="lazy">
-          </div>
-        </div>
-        <div class="base" aria-hidden="true"></div>
-      </div>
-      <div class="phone">
-        <div class="pscreen">
-          <img class="on" src="assets/work/lamma-m.webp" alt="אתר LAMMA Cafe בטלפון" width="360" height="779">
-          <img src="assets/work/pizza-sosi-m.webp" alt="אתר ההזמנות של פיצה סוסי בטלפון" width="360" height="779" loading="lazy">
-          <img src="assets/work/elite-recruit-m.webp" alt="Elite Recruit בטלפון" width="360" height="779" loading="lazy">
+    <h1><span class="ln">אתרים ואפליקציות</span><span class="ln">לעסקים, <em>שעובדים</em></span><span class="ln"><em>כל יום.</em></span></h1>
+    <div class="bottom">
+      <div class="ask intro" style="--d:.7s">
+        <p class="q"><span>מה נבנה לכם?</span>
+          <span class="rot" id="rot" aria-live="off"><span class="on">חנות אונליין</span><span>אפליקציה</span><span>תפריט דיגיטלי</span><span>דשבורד לבעלים</span><span>אתר תדמית</span></span></p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#contact">לקבלת הצעת מחיר
+            <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+          <a class="btn btn-secondary" href="#work">לראות עבודות</a>
         </div>
       </div>
-      </div>
-      <div class="caption">
-        <div class="name" aria-live="polite">
-          <b id="capName">LAMMA Cafe</b>
-          <bdi class="mono" id="capAddr" dir="ltr">Next.js · digital menu · admin</bdi>
-        </div>
-        <div class="dots" role="tablist" aria-label="בחירת עבודה">
-          <button role="tab" aria-current="true" aria-label="LAMMA Cafe"><span></span></button>
-          <button role="tab" aria-current="false" aria-label="פיצה סוסי"><span></span></button>
-          <button role="tab" aria-current="false" aria-label="Elite Recruit"><span></span></button>
-        </div>
+      <div class="intro" style="--d:.85s;display:flex;flex-direction:column;gap:24px">
+        <p class="lead">מתפריט דיגיטלי לבית קפה ועד הזמנות ותשלום בפיצרייה. מעצבים, בונים, מעלים לאוויר ונשארים לתחזוקה, עם איש קשר אחד שזמין לכם.</p>
+        <div class="scrollhint"><span class="ln"></span><span class="mono">גללו למטה</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<div class="stack" aria-label="טכנולוגיות">
-  <div class="wrap">
-    <span class="mono">בונים עם</span>
-    <ul dir="ltr">
-      <li>Firebase</li><li>Next.js</li><li>React</li><li>TypeScript</li><li>PWA</li><li>Android TV</li><li>Samsung Tizen</li><li>LG webOS</li>
-    </ul>
+<div class="marq" aria-label="טכנולוגיות">
+  <div class="tr" dir="ltr">
+    <ul><li>Firebase</li><li>Next.js</li><li>React</li><li>TypeScript</li><li>PWA</li><li>Android TV</li><li>Samsung Tizen</li><li>LG webOS</li></ul>
+    <ul aria-hidden="true"><li>Firebase</li><li>Next.js</li><li>React</li><li>TypeScript</li><li>PWA</li><li>Android TV</li><li>Samsung Tizen</li><li>LG webOS</li></ul>
   </div>
 </div>
 
 <section class="block statement">
   <div class="wrap">
-    <span class="mono">איך אנחנו עובדים</span>
+    <span class="mono eyebrow">איך אנחנו עובדים</span>
     <p id="statement">כל פרויקט נבנה מאפס, לפי העסק שלכם. כל שינוי עולה קודם לאתר בדיקה, ורק אחרי שאישרתם הוא מגיע ללקוחות.</p>
   </div>
 </section>
 
-<section class="block" id="services" style="padding-top:0">
-  <div class="wrap">
-    <div class="head rv">
-      <h2>מה אנחנו בונים</h2>
-      <p>מתחילים מאפס או משדרגים משהו קיים. בונים בדיוק את מה שהעסק צריך.</p>
-    </div>
-    <div class="grid">
-      <article class="svc wide rv">
-        <div class="txt">
-          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span>
-          <h3>חנויות והזמנות אונליין</h3>
-          <p>תפריט או קטלוג, סל קניות, תשלום מאובטח ועדכון ללקוח בוואטסאפ על מצב ההזמנה. במטבח רואים כל הזמנה חדשה בזמן אמת.</p>
-          <span class="mono ex">כמו בפיצה סוסי</span>
+<section class="svcs" id="services" style="--n:5" aria-label="מה אנחנו בונים">
+  <div class="pin">
+    <div class="wrap">
+      <div class="idx">
+        <div>
+          <span class="mono eyebrow">מה אנחנו בונים</span>
+          <ol id="idx">
+            <li class="on"><button type="button"><span class="mono">01</span><i></i><span class="lbl">חנויות והזמנות</span></button></li>
+            <li><button type="button"><span class="mono">02</span><i></i><span class="lbl">אתרים ותפריטים</span></button></li>
+            <li><button type="button"><span class="mono">03</span><i></i><span class="lbl">אפליקציות</span></button></li>
+            <li><button type="button"><span class="mono">04</span><i></i><span class="lbl">מערכות ניהול</span></button></li>
+            <li><button type="button"><span class="mono">05</span><i></i><span class="lbl">תחזוקה ואחסון</span></button></li>
+          </ol>
         </div>
-        <div class="ticket" id="ticket" aria-label="דוגמה להזמנה">
-          <div class="top"><b>הזמנה חדשה</b><span dir="ltr">#1042 · 19:42</span></div>
-          <ul>
-            <li><span>פיצה משפחתית, זיתים ובצל</span><span dir="ltr">₪68</span></li>
-            <li><span>טוסט גבינות</span><span dir="ltr">₪32</span></li>
-            <li><span>שתייה 1.5 ל׳</span><span dir="ltr">₪12</span></li>
-          </ul>
-          <div class="sum"><span>סה״כ</span><span dir="ltr">₪112</span></div>
-          <div class="steps" aria-hidden="true"><span class="done"></span><span class="now"></span><span></span></div>
-          <div class="st"><span>התקבלה</span><b>בהכנה</b><span>יצאה</span></div>
-        </div>
-      </article>
+        <span class="count" dir="ltr">[<b id="cnt">01</b>/05]</span>
+      </div>
 
-      <article class="svc rv">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-        <h3>אתרי תדמית ודפי נחיתה</h3>
-        <p>אתר מהיר שמציג את העסק ומביא פניות, מותאם לנייד ולגוגל.</p>
-        <span class="mono ex">כמו ב־LAMMA Cafe</span>
-      </article>
+      <div class="panels" id="panels">
+        <article class="panel on">
+          <span class="num" aria-hidden="true">01</span>
+          <div class="pt">
+            <h3>חנויות והזמנות אונליין</h3>
+            <p>תפריט או קטלוג, סל קניות, תשלום מאובטח ועדכון ללקוח בוואטסאפ על מצב ההזמנה. במטבח רואים כל הזמנה חדשה בזמן אמת.</p>
+            <div class="chips"><span>סל ותשלום</span><span>עדכוני וואטסאפ</span><span>מסך מטבח</span></div>
+            <span class="mono">כמו בפיצה סוסי</span>
+          </div>
+          <div class="pv">
+            <div class="ticket-wrap">
+              <div class="ticket" aria-label="דוגמה להזמנה">
+                <div class="top"><b>הזמנה חדשה</b><span dir="ltr">#1042 · 19:42</span></div>
+                <ul>
+                  <li><span>פיצה משפחתית, זיתים ובצל</span><span dir="ltr">₪68</span></li>
+                  <li><span>טוסט גבינות</span><span dir="ltr">₪32</span></li>
+                  <li><span>שתייה 1.5 ל׳</span><span dir="ltr">₪12</span></li>
+                </ul>
+                <div class="sum"><span>סה״כ</span><span dir="ltr">₪112</span></div>
+                <div class="steps" aria-hidden="true"><span class="done"></span><span class="now"></span><span></span></div>
+                <div class="st"><span>התקבלה</span><b>בהכנה</b><span>יצאה</span></div>
+              </div>
+              <div class="wa-pop" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg></i>ההזמנה שלך בהכנה, תצא בעוד כ־20 דק׳</div>
+            </div>
+          </div>
+        </article>
 
-      <article class="svc rv">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
-        <h3>אפליקציות ו־PWA</h3>
-        <p>אפליקציה שהלקוחות מתקינים בטלפון או בטלוויזיה, לאנדרואיד, לאייפון או לווב.</p>
-        <span class="mono ex">כמו באנגלית לדרך ו־ES4K</span>
-      </article>
+        <article class="panel">
+          <span class="num" aria-hidden="true">02</span>
+          <div class="pt">
+            <h3>אתרי תדמית ותפריטים דיגיטליים</h3>
+            <p>אתר מהיר שמציג את העסק ומביא פניות, מותאם לנייד ולגוגל. ותפריט בסריקת QR שמתעדכן בלי להדפיס מחדש.</p>
+            <div class="chips"><span>דפי נחיתה</span><span>תפריט QR</span><span>SEO</span></div>
+            <span class="mono">כמו ב־LAMMA Cafe</span>
+          </div>
+          <div class="pv">
+            <div class="bw"><div class="bb"><i></i><i></i><i></i><span dir="ltr">LAMMA Cafe</span></div><img src="assets/work/lamma.webp" alt="אתר LAMMA Cafe" width="1280" height="800" loading="lazy" decoding="async"></div>
+            <div class="mob"><img src="assets/work/lamma-m.webp" alt="" width="360" height="779" loading="lazy" decoding="async"></div>
+          </div>
+        </article>
 
-      <article class="svc rv">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
-        <h3>מערכות ניהול ודשבורדים</h3>
-        <p>ממשק לעדכון תוכן, מחירים והזמנות, ודוחות הכנסות והוצאות לבעלים.</p>
-        <span class="mono ex">כמו הדשבורד של LAMMA</span>
-      </article>
+        <article class="panel">
+          <span class="num" aria-hidden="true">03</span>
+          <div class="pt">
+            <h3>אפליקציות, PWA וטלוויזיה</h3>
+            <p>אפליקציה שהלקוחות מתקינים בטלפון או בטלוויזיה, לאנדרואיד, לאייפון או לווב.</p>
+            <div class="chips"><span>PWA</span><span>Android TV</span><span>Tizen · webOS</span></div>
+            <span class="mono">כמו באנגלית לדרך ו־ES4K</span>
+          </div>
+          <div class="pv">
+            <div class="tv"><div class="scr"><img src="assets/work/es4k.webp" alt="ES4K Play בטלוויזיה" width="1280" height="800" loading="lazy" decoding="async"></div><div class="stand"></div></div>
+            <div class="mob"><img src="assets/work/elite-recruit-m.webp" alt="" width="360" height="779" loading="lazy" decoding="async"></div>
+          </div>
+        </article>
 
-      <article class="svc rv">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3"/></svg></span>
-        <h3>תפריטים דיגיטליים</h3>
-        <p>תפריט בסריקת QR לבתי קפה ומסעדות, שמתעדכן בלי להדפיס מחדש.</p>
-        <span class="mono ex">כמו ב־LAMMA Cafe</span>
-      </article>
+        <article class="panel">
+          <span class="num" aria-hidden="true">04</span>
+          <div class="pt">
+            <h3>מערכות ניהול ודשבורדים</h3>
+            <p>ממשק לעדכון תוכן, מחירים והזמנות, ודוחות הכנסות והוצאות לבעלים.</p>
+            <div class="chips"><span>ניהול תוכן</span><span>דוחות</span><span>הרשאות</span></div>
+            <span class="mono">כמו הדשבורד של LAMMA</span>
+          </div>
+          <div class="pv">
+            <div class="dash" aria-label="דוגמה לדשבורד">
+              <div class="kp">
+                <div><span>הכנסות</span><b dir="ltr">₪48,210</b></div>
+                <div><span>הוצאות</span><b dir="ltr">₪19,860</b></div>
+                <div><span>רווח</span><b class="up" dir="ltr">+₪28,350</b></div>
+              </div>
+              <div class="ch" aria-hidden="true" dir="ltr">
+                <span style="--h:42%;--k:0"></span><span style="--h:55%;--k:1"></span><span style="--h:48%;--k:2"></span><span style="--h:66%;--k:3"></span><span style="--h:58%;--k:4"></span><span style="--h:74%;--k:5"></span><span style="--h:69%;--k:6"></span><span style="--h:82%;--k:7"></span><span class="hi" style="--h:96%;--k:8"></span>
+              </div>
+              <div class="ax mono" dir="ltr"><span>APR</span><span>AUG</span><span>DEC</span></div>
+            </div>
+          </div>
+        </article>
 
-      <article class="svc full rv">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></span>
-        <h3>אחסון, דומיין ותחזוקה</h3>
-        <p>מעלים לאוויר, מחברים דומיין ונשארים איתכם לעדכונים, תיקונים ושדרוגים.</p>
-        <span class="mono ex">אתר בדיקה לכל שינוי</span>
-      </article>
+        <article class="panel">
+          <span class="num" aria-hidden="true">05</span>
+          <div class="pt">
+            <h3>אחסון, דומיין ותחזוקה</h3>
+            <p>מעלים לאוויר, מחברים דומיין ונשארים איתכם לעדכונים, תיקונים ושדרוגים. כל שינוי עובר קודם באתר בדיקה.</p>
+            <div class="chips"><span>אתר בדיקה</span><span>דומיין</span><span>ליווי שוטף</span></div>
+            <span class="mono">אתר בדיקה לכל שינוי</span>
+          </div>
+          <div class="pv">
+            <div class="term" aria-label="דוגמה לתהליך העלאה"><div class="tb"><i></i><i></i><i></i></div>
+<pre><span style="--k:0" class="c">$ deploy --channel test</span><span style="--k:1">  building… done in 4.2s</span><span style="--k:2" class="g">✓ test site is ready for review</span><span style="--k:3">  waiting for client approval…</span><span style="--k:4" class="a">✓ approved</span><span style="--k:5" class="c">$ deploy --live</span><span style="--k:6" class="g">✓ live · your-business.co.il</span></pre>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   </div>
 </section>
@@ -456,116 +577,115 @@ html.js .ticket.seen .steps span{transform:none}
 <section class="block work" id="work">
   <div class="wrap">
     <div class="head rv">
-      <h2>עבודות שבנינו</h2>
-      <p>פרויקטים שעובדים כל יום, מבית קפה ופיצרייה ועד למידה וטלוויזיה.</p>
+      <div><span class="mono eyebrow">עבודות נבחרות</span><h2>פרויקטים <em>שעובדים</em><br>כל יום</h2></div>
+      <p>מבית קפה ופיצרייה ועד למידה וטלוויזיה. הכול באוויר, עם משתמשים אמיתיים.</p>
     </div>
-    <div class="cards">
-      <article class="wcard rv">
-        <div class="frame">
-          <div class="bar"><div class="addr"><bdi class="mono" dir="ltr">LAMMA Cafe</bdi></div></div>
-          <img class="shot" src="assets/work/lamma.webp" alt="צילום מסך של אתר LAMMA Cafe" width="1280" height="800" loading="lazy" decoding="async">
-        </div>
-        <div class="meta"><h3 dir="ltr">LAMMA Cafe</h3><span>תפריט דיגיטלי, דשבורד</span></div>
-        <p>אתר ותפריט דיגיטלי לבית קפה, ודשבורד הכנסות והוצאות לבעלים.</p>
-      </article>
-      <article class="wcard rv">
-        <div class="frame">
-          <div class="bar"><div class="addr"><bdi class="mono" dir="ltr">pizza-sosi.co.il</bdi></div></div>
-          <img class="shot" src="assets/work/pizza-sosi.webp" alt="צילום מסך של אתר ההזמנות של פיצה סוסי" width="1280" height="800" loading="lazy" decoding="async">
-        </div>
-        <div class="meta"><h3>פיצה סוסי</h3><span>הזמנות ותשלום</span></div>
-        <p>הזמנה אונליין עם תשלום, עדכונים בוואטסאפ ומסך מטבח לפיצרייה.</p>
-      </article>
-      <article class="wcard rv">
-        <div class="frame">
-          <div class="bar"><div class="addr"><bdi class="mono" dir="ltr">estraveltalk.com</bdi></div></div>
-          <img class="shot" src="assets/work/travel-english.webp" alt="צילום מסך של אפליקציית אנגלית לדרך בטלפון" width="1280" height="800" loading="lazy" decoding="async">
-        </div>
-        <div class="meta"><h3>אנגלית לדרך</h3><span>PWA, תרגול דיבור</span></div>
-        <p>לימוד אנגלית למטיילים לאורך מסע אחד, מהאריזה ועד החזרה הביתה.</p>
-      </article>
-      <article class="wcard rv">
-        <div class="frame">
-          <div class="bar"><div class="addr"><bdi class="mono" dir="ltr">Elite Recruit</bdi></div></div>
-          <img class="shot" src="assets/work/elite-recruit.webp" alt="צילום מסך של Elite Recruit" width="1280" height="800" loading="lazy" decoding="async">
-        </div>
-        <div class="meta"><h3 dir="ltr">Elite Recruit</h3><span>פלטפורמת תרגול</span></div>
-        <p>הכנה למבחני הקבלה של שב״ס, המשטרה וכוחות הביטחון, בעברית ובערבית.</p>
-      </article>
-      <article class="wcard rv">
-        <div class="frame">
-          <div class="bar"><div class="addr"><bdi class="mono" dir="ltr">mykitchen-c710a.web.app</bdi></div></div>
-          <div class="empty"><b dir="ltr">myKitchen</b></div>
-        </div>
-        <div class="meta"><h3 dir="ltr">myKitchen</h3><span>אתר תוכן</span></div>
-        <p>מתכונים מהמטבח האסייתי, הישראלי, האיטלקי והערבי, עם הנפשה לכל שלב.</p>
-      </article>
-      <article class="wcard rv">
-        <div class="frame">
-          <div class="bar"><div class="addr"><bdi class="mono" dir="ltr">ES4K Play</bdi></div></div>
-          <img class="shot" src="assets/work/es4k.webp" alt="צילום מסך של אפליקציית ES4K Play בטלוויזיה" width="1280" height="800" loading="lazy" decoding="async">
-        </div>
-        <div class="meta"><h3 dir="ltr">ES4K Play</h3><span>אפליקציית TV, פורטל</span></div>
-        <p>נגן מדיה לסמסונג, LG ואנדרואיד TV, עם פורטל לניהול הפלייליסט.</p>
-      </article>
+    <div class="stack" id="stack">
+      <article class="wc" style="--i:0"><div class="wc-in">
+        <div class="tx"><span class="mono" dir="ltr">01 / 06</span><h3 dir="ltr" style="text-align:right">LAMMA Cafe</h3><p>אתר ותפריט דיגיטלי לבית קפה, ודשבורד הכנסות והוצאות לבעלים.</p><div class="chips"><span>תפריט דיגיטלי</span><span>דשבורד</span><span>Next.js</span></div></div>
+        <div class="vis"><img src="assets/work/lamma.webp" alt="צילום מסך של אתר LAMMA Cafe" width="1280" height="800" loading="lazy" decoding="async"><div class="mob"><img src="assets/work/lamma-m.webp" alt="" width="360" height="779" loading="lazy" decoding="async"></div></div>
+      </div></article>
+      <article class="wc" style="--i:1"><div class="wc-in">
+        <div class="tx"><span class="mono" dir="ltr">02 / 06</span><h3>פיצה סוסי</h3><p>הזמנה אונליין עם תשלום, עדכונים בוואטסאפ ומסך מטבח לפיצרייה.</p><div class="chips"><span>הזמנות</span><span>תשלום</span><span>מסך מטבח</span></div><bdi class="url" dir="ltr">pizza-sosi.co.il</bdi></div>
+        <div class="vis"><img src="assets/work/pizza-sosi.webp" alt="צילום מסך של אתר ההזמנות של פיצה סוסי" width="1280" height="800" loading="lazy" decoding="async"><div class="mob"><img src="assets/work/pizza-sosi-m.webp" alt="" width="360" height="779" loading="lazy" decoding="async"></div></div>
+      </div></article>
+      <article class="wc" style="--i:2"><div class="wc-in">
+        <div class="tx"><span class="mono" dir="ltr">03 / 06</span><h3 dir="ltr" style="text-align:right">Elite Recruit</h3><p>הכנה למבחני הקבלה של שב״ס, המשטרה וכוחות הביטחון, בעברית ובערבית.</p><div class="chips"><span>פלטפורמת תרגול</span><span>עברית ו־العربية</span></div></div>
+        <div class="vis"><img src="assets/work/elite-recruit.webp" alt="צילום מסך של Elite Recruit" width="1280" height="800" loading="lazy" decoding="async"><div class="mob"><img src="assets/work/elite-recruit-m.webp" alt="" width="360" height="779" loading="lazy" decoding="async"></div></div>
+      </div></article>
+      <article class="wc" style="--i:3"><div class="wc-in">
+        <div class="tx"><span class="mono" dir="ltr">04 / 06</span><h3>אנגלית לדרך</h3><p>לימוד אנגלית למטיילים לאורך מסע אחד, מהאריזה ועד החזרה הביתה.</p><div class="chips"><span>PWA</span><span>תרגול דיבור</span></div><bdi class="url" dir="ltr">estraveltalk.com</bdi></div>
+        <div class="vis"><img src="assets/work/travel-english.webp" alt="צילום מסך של אפליקציית אנגלית לדרך" width="1280" height="800" loading="lazy" decoding="async"></div>
+      </div></article>
+      <article class="wc" style="--i:4"><div class="wc-in">
+        <div class="tx"><span class="mono" dir="ltr">05 / 06</span><h3 dir="ltr" style="text-align:right">ES4K Play</h3><p>נגן מדיה לסמסונג, LG ואנדרואיד TV, עם פורטל לניהול הפלייליסט.</p><div class="chips"><span>אפליקציית TV</span><span>פורטל ניהול</span></div></div>
+        <div class="vis"><img src="assets/work/es4k.webp" alt="צילום מסך של אפליקציית ES4K Play בטלוויזיה" width="1280" height="800" loading="lazy" decoding="async"></div>
+      </div></article>
+      <article class="wc" style="--i:5"><div class="wc-in">
+        <div class="tx"><span class="mono" dir="ltr">06 / 06</span><h3 dir="ltr" style="text-align:right">myKitchen</h3><p>מתכונים מהמטבח האסייתי, הישראלי, האיטלקי והערבי, עם הנפשה לכל שלב.</p><div class="chips"><span>אתר תוכן</span><span>הנפשות</span></div><bdi class="url" dir="ltr">mykitchen-c710a.web.app</bdi></div>
+        <div class="vis kit"><b dir="ltr">myKitchen</b></div>
+      </div></article>
     </div>
   </div>
 </section>
 
-<section class="block process" id="process">
+<section class="block faq" id="faq">
+  <div class="wrap">
+    <div class="side rv">
+      <span class="mono eyebrow">שאלות נפוצות</span>
+      <h2>יש לכם <em>שאלה?</em></h2>
+      <p>אלה השאלות שעולות כמעט בכל שיחת היכרות. לא מצאתם תשובה? שלחו הודעה.</p>
+      <a class="btn btn-secondary" href="#contact" style="align-self:flex-start">לשאול אותנו</a>
+    </div>
+    <div class="qas" id="qas">
+      <div class="qa open"><button type="button" aria-expanded="true">כמה עולה אתר או אפליקציה?<span class="pm" aria-hidden="true"></span></button><div class="ans"><div><p>זה תלוי בהיקף: אתר תדמית שונה מחנות עם תשלומים או ממערכת ניהול. אחרי שיחת היכרות תקבלו הצעת מחיר מפורטת, עם כל רכיב ומחירו, כדי שלא יהיו הפתעות בהמשך.</p></div></div></div>
+      <div class="qa"><button type="button" aria-expanded="false">כמה זמן לוקח עד שזה באוויר?<span class="pm" aria-hidden="true"></span></button><div class="ans"><div><p>גם זה תלוי בהיקף. בהצעת המחיר תקבלו גם לוח זמנים, ולאורך הדרך תוכלו לראות את ההתקדמות באתר הבדיקה בכל רגע.</p></div></div></div>
+      <div class="qa"><button type="button" aria-expanded="false">אפשר לראות את האתר לפני שהוא עולה?<span class="pm" aria-hidden="true"></span></button><div class="ans"><div><p>כן. קודם רואים עיצוב במחשב ובנייד, ואחר כך כל שינוי עולה לאתר בדיקה. רק אחרי שאישרתם הוא מגיע ללקוחות.</p></div></div></div>
+      <div class="qa"><button type="button" aria-expanded="false">מה קורה אחרי ההשקה?<span class="pm" aria-hidden="true"></span></button><div class="ans"><div><p>אנחנו נשארים איתכם לעדכונים, תיקונים ושדרוגים, עם איש קשר אחד שזמין לכם.</p></div></div></div>
+      <div class="qa"><button type="button" aria-expanded="false">יש לי כבר אתר. אפשר לשדרג אותו?<span class="pm" aria-hidden="true"></span></button><div class="ans"><div><p>בטח. אפשר לבנות מחדש או לשדרג את מה שקיים, ולהוסיף הזמנות, תשלום, תפריט דיגיטלי או מערכת ניהול.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block process" id="process" style="padding-top:0">
   <div class="wrap">
     <div class="head rv">
-      <h2>מרעיון לאוויר, בחמישה צעדים</h2>
+      <div><span class="mono eyebrow">תהליך</span><h2>מרעיון לאוויר,<br>בחמישה צעדים</h2></div>
       <p>אתם יודעים בכל רגע איפה הפרויקט עומד, ושום דבר לא עולה ללקוחות בלי האישור שלכם.</p>
     </div>
     <div class="track" id="track" aria-hidden="true"><i></i></div>
     <ol id="steps">
-      <li class="rv"><span class="mono">01</span><b>שיחת היכרות</b><span class="t">מבינים את העסק, את הלקוחות ומה המטרה.</span></li>
-      <li class="rv"><span class="mono">02</span><b>הצעת מחיר מפורטת</b><span class="t">כל רכיב ומחירו, בלי הפתעות בהמשך.</span></li>
-      <li class="rv"><span class="mono">03</span><b>עיצוב ואישור</b><span class="t">רואים איך זה ייראה במחשב ובנייד, לפני הקוד.</span></li>
-      <li class="rv"><span class="mono">04</span><b>פיתוח באתר בדיקה</b><span class="t">כל שינוי עולה קודם לבדיקה, ואתם מאשרים.</span>
+      <li><span class="mono">01</span><b>שיחת היכרות</b><span class="t">מבינים את העסק, את הלקוחות ומה המטרה.</span></li>
+      <li><span class="mono">02</span><b>הצעת מחיר מפורטת</b><span class="t">כל רכיב ומחירו, בלי הפתעות בהמשך.</span></li>
+      <li><span class="mono">03</span><b>עיצוב ואישור</b><span class="t">רואים איך זה ייראה במחשב ובנייד, לפני הקוד.</span></li>
+      <li><span class="mono">04</span><b>פיתוח באתר בדיקה</b><span class="t">כל שינוי עולה קודם לבדיקה, ואתם מאשרים.</span>
         <span class="envs" dir="ltr"><span>test</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>live</span></span></li>
-      <li class="rv"><span class="mono">05</span><b>עולים לאוויר</b><span class="t">השקה, דומיין, וליווי שוטף אחרי העלייה.</span></li>
+      <li><span class="mono">05</span><b>עולים לאוויר</b><span class="t">השקה, דומיין, וליווי שוטף אחרי העלייה.</span></li>
     </ol>
   </div>
 </section>
 
-<section class="block contact work" id="contact">
+<section class="block contact" id="contact">
   <div class="wrap">
-    <div class="info rv">
-      <h2>יש לכם רעיון? בואו נבנה אותו</h2>
-      <p>השאירו פרטים ונחזור אליכם עם הצעת מחיר מותאמת. שיחת ההיכרות לא מחייבת.</p>
-      <div class="reach">
-        <a id="waLink" href="#contact" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>
-          <span class="k">וואטסאפ</span><bdi dir="ltr">—</bdi>
-        </a>
-        <a id="mailLink" href="#contact">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-          <span class="k">מייל</span><bdi dir="ltr">—</bdi>
-        </a>
-      </div>
-    </div>
-    <form id="lead" class="rv" novalidate>
-      <div class="row2">
-        <label>שם מלא<input type="text" name="name" required autocomplete="name"></label>
-        <label>טלפון<input type="tel" name="phone" required autocomplete="tel" inputmode="tel" dir="ltr"></label>
-      </div>
-      <label>מה תרצו לבנות
-        <select name="type"><option>אתר תדמית</option><option>חנות או הזמנות אונליין</option><option>אפליקציה</option><option>מערכת ניהול או דשבורד</option><option>עוד לא בטוח, בואו נדבר</option></select>
-      </label>
-      <label>ספרו לנו בקצרה<textarea name="msg" rows="3"></textarea></label>
-      <div class="send">
-        <span style="font-size:14px;color:var(--text-2)">איך לשלוח את הפנייה</span>
-        <div class="row2">
-          <button class="btn btn-primary" type="submit" name="via" value="wa">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>שליחה בוואטסאפ</button>
-          <button class="btn btn-secondary" type="submit" name="via" value="mail">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>שליחה במייל</button>
+    <span class="mono eyebrow">צור קשר</span>
+    <a class="big-cta rv" href="#lead">יש לכם רעיון?<br><em>בואו נבנה אותו.</em></a>
+    <div class="grid2">
+      <div class="info rv">
+        <p>השאירו פרטים ונחזור אליכם עם הצעת מחיר מותאמת. שיחת ההיכרות לא מחייבת.</p>
+        <div class="reach">
+          <a id="waLink" href="#contact" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>
+            <span class="k">וואטסאפ</span><bdi dir="ltr">—</bdi>
+            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 16V7h9"/></svg>
+          </a>
+          <a id="mailLink" href="#contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            <span class="k">מייל</span><bdi dir="ltr">—</bdi>
+            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17 7 7M7 16V7h9"/></svg>
+          </a>
         </div>
       </div>
-      <p id="formMsg" role="status" aria-live="polite"></p>
-    </form>
+      <form id="lead" class="rv" novalidate>
+        <div class="row2">
+          <label>שם מלא<input type="text" name="name" required autocomplete="name"></label>
+          <label>טלפון<input type="tel" name="phone" required autocomplete="tel" inputmode="tel" dir="ltr"></label>
+        </div>
+        <label>מה תרצו לבנות
+          <select name="type"><option>אתר תדמית</option><option>חנות או הזמנות אונליין</option><option>אפליקציה</option><option>מערכת ניהול או דשבורד</option><option>עוד לא בטוח, בואו נדבר</option></select>
+        </label>
+        <label>ספרו לנו בקצרה<textarea name="msg" rows="3"></textarea></label>
+        <div class="send">
+          <span style="font-size:14px;color:var(--text-2)">איך לשלוח את הפנייה</span>
+          <div class="row2">
+            <button class="btn btn-primary" type="submit" name="via" value="wa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>שליחה בוואטסאפ</button>
+            <button class="btn btn-secondary" type="submit" name="via" value="mail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>שליחה במייל</button>
+          </div>
+        </div>
+        <p id="formMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
   </div>
 </section>
 </main>
@@ -573,7 +693,7 @@ html.js .ticket.seen .steps span{transform:none}
 <footer>
   <div class="word" id="word" dir="ltr" aria-hidden="true"><span style="--i:0">E</span><span style="--i:1">S</span><span style="--i:2">H</span></div>
   <div class="wrap foot">
-    <a class="brand" href="#top" aria-label="ESH – לראש הדף"><img src="assets/esh-mark.png" alt="" width="20" height="24" loading="lazy"><bdi class="mono" dir="ltr" style="color:var(--text-2)">Eran Sara Hamdan · Websites &amp; Applications</bdi></a>
+    <a class="brand" href="#top" aria-label="ESH – לראש הדף"><img src="assets/esh-mark.png" alt="" width="18" height="22" loading="lazy"><bdi class="mono" dir="ltr" style="color:var(--text-2)">Eran Sara Hamdan · Websites &amp; Applications</bdi></a>
     <span class="mono">© 2026 כל הזכויות שמורות</span>
   </div>
 </footer>
@@ -585,13 +705,15 @@ html.js .ticket.seen .steps span{transform:none}
   var WHATSAPP_DISPLAY = '052-5876207';
   var EMAIL = '3eran19941@gmail.com';
 
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  var root = document.documentElement;
-  var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var root = document.documentElement, body = document.body;
+  var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
+  var reduce = mq('(prefers-reduced-motion: reduce)');
+  var finePointer = mq('(hover: hover) and (pointer: fine)');
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
   // ---- כותרת: מילה אחרי מילה ----
-  var h1 = document.querySelector('h1'), wi = 0;
+  var wi = 0;
   (function split(node) {
     Array.prototype.slice.call(node.childNodes).forEach(function (n) {
       if (n.nodeType === 3) {
@@ -606,97 +728,178 @@ html.js .ticket.seen .steps span{transform:none}
         n.parentNode.replaceChild(frag, n);
       } else if (n.nodeType === 1) split(n);
     });
-  })(h1);
+  })(document.querySelector('h1'));
 
-  // ---- משפט שנחשף מילה אחרי מילה בגלילה ----
-  var st = document.getElementById('statement'), sw = [];
+  // ---- משפט שנחשף בגלילה ----
+  var st = document.getElementById('statement');
   st.innerHTML = st.textContent.trim().split(/\s+/).map(function (w) { return '<span class="sw">' + w + '</span>'; }).join(' ');
-  sw = st.querySelectorAll('.sw');
+  var sw = st.querySelectorAll('.sw');
 
-  // ---- פתיחה ----
+  // ---- מסך טעינה ----
+  var loader = document.getElementById('loader'), pct = document.getElementById('pct'), lbar = document.getElementById('lbar');
+  var seen = false; try { seen = sessionStorage.getItem('esh-seen') === '1'; sessionStorage.setItem('esh-seen', '1'); } catch (e) {}
+  var dur = reduce ? 0 : seen ? 450 : 1500, t0 = performance.now(), fontsOk = false, done = false;
+  var fontWait = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve();
+  fontWait.then(function () { fontsOk = true; });
   function ready() { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('ready'); }); }); }
-  if (document.fonts && document.fonts.ready) { Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 900); })]).then(ready); } else ready();
-
-  // ---- עבודות מתחלפות במחשב ובטלפון ----
-  var items = [
-    { name: 'LAMMA Cafe', meta: 'Next.js · digital menu · admin' },
-    { name: 'פיצה סוסי', meta: 'pizza-sosi.co.il' },
-    { name: 'Elite Recruit', meta: 'Firebase · עברית ו־العربية' }
-  ];
-  var lap = document.querySelectorAll('.screen img'), ph = document.querySelectorAll('.pscreen img');
-  var dots = document.querySelectorAll('.dots button'), capName = document.getElementById('capName'), capAddr = document.getElementById('capAddr');
-  var stage = document.querySelector('.stage'), cur = 0;
-  function swap(set, i, delay) {
-    var next = set[i];
-    setTimeout(function () {
-      if (reduce) { set.forEach(function (im, k) { im.classList.toggle('on', k === i); }); return; }
-      next.classList.add('enter');
-      next.addEventListener('animationend', function done() {
-        next.removeEventListener('animationend', done);
-        set.forEach(function (im, k) { im.classList.toggle('on', k === i); });
-        next.classList.remove('enter');
-      });
-    }, delay);
+  function finish() {
+    if (done) return; done = true;
+    body.classList.remove('locked');
+    if (reduce) { loader.remove(); ready(); return; }
+    loader.classList.add('out');
+    setTimeout(ready, 280);
+    setTimeout(function () { loader.remove(); }, 1100);
   }
-  function show(i) {
-    if (i === cur) return;
-    cur = i;
-    swap(lap, i, 0); swap(ph, i, 140);
-    dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-    capName.style.opacity = capAddr.style.opacity = 0;
-    setTimeout(function () {
-      capName.textContent = items[i].name; capAddr.textContent = items[i].meta;
-      capName.dir = /[a-z]/i.test(items[i].name) ? 'ltr' : 'rtl';
-      capName.style.opacity = capAddr.style.opacity = 1;
-    }, 250);
-  }
-  capName.style.transition = capAddr.style.transition = 'opacity .25s';
-  dots.forEach(function (d, k) {
-    d.addEventListener('click', function () { show(k); });
-    d.querySelector('span').addEventListener('animationend', function () { if (!reduce) show((k + 1) % items.length); });
-  });
-  if (reduce) dots.forEach(function (d) { d.querySelector('span').style.setProperty('--x', 0); });
-  stage.addEventListener('pointerenter', function () { stage.classList.add('paused'); });
-  stage.addEventListener('pointerleave', function () { stage.classList.remove('paused'); });
+  (function tick(now) {
+    var p = dur ? clamp((now - t0) / dur) : 1;
+    var e = 1 - Math.pow(1 - p, 3), shown = fontsOk ? e : Math.min(e, .9);
+    pct.textContent = Math.round(shown * 100);
+    lbar.style.setProperty('--p', shown.toFixed(3));
+    if (p >= 1 && fontsOk) { pct.textContent = '100'; setTimeout(finish, seen ? 60 : 180); return; }
+    requestAnimationFrame(tick);
+  })(t0);
+  setTimeout(finish, 4000); // רשת ביטחון
 
-  // ---- הטיה תלת־ממדית וברק על המסך לפי העכבר ----
-  var rig = document.querySelector('.rig'), glare = document.querySelector('.glare');
+  // ---- רקע WebGL ב־hero ----
+  var hero = document.querySelector('.hero'), cv = document.getElementById('fx'), fxOn = false;
+  (function () {
+    var gl = null;
+    try { gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); } catch (e) {}
+    if (!gl) { hero.classList.add('nofx'); cv.remove(); return; }
+    var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    var fs = [
+      'precision mediump float;uniform vec2 R;uniform float T;uniform vec2 M;',
+      'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+      'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
+      'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}',
+      'void main(){',
+      ' vec2 uv=gl_FragCoord.xy/R;vec2 p=(gl_FragCoord.xy-.5*R)/R.y;',
+      ' float t=T*.07;',
+      ' vec2 q=vec2(fbm(p*1.3+vec2(t,-t*.6)),fbm(p*1.3+vec2(-t*.8,t)+3.1));',
+      ' vec2 w=p+.6*q+(M-.5)*vec2(.18,.12);',
+      ' float f=fbm(w*1.7+vec2(t*1.4,-t));',
+      ' float y=w.y+.28+.3*sin(w.x*1.5+t*2.2)+(f-.5)*.7;',
+      ' float band=exp(-pow(abs(y)*2.2,1.4));',
+      ' vec3 bg=vec3(.043,.051,.078),deep=vec3(.30,.06,.03),ember=vec3(.99,.31,.125),hot=vec3(1.,.62,.38);',
+      ' vec3 c=bg;',
+      ' c=mix(c,deep,band*.95*smoothstep(.15,.65,f+.2));',
+      ' c=mix(c,ember,pow(band,2.2)*smoothstep(.34,.74,f)*.9);',
+      ' c=mix(c,hot,pow(band,9.)*smoothstep(.5,.85,f)*.7);',
+      ' float lines=smoothstep(.96,1.,sin((f*14.+t*2.)))*band*.12;c+=ember*lines;',
+      ' c*=.45+.55*smoothstep(1.25,.15,length(p*vec2(.75,1.)+vec2(.15,.25)));',
+      ' c+=(h(gl_FragCoord.xy+fract(T))-.5)*.035;',
+      ' gl_FragColor=vec4(c,1.);',
+      '}'
+    ].join('\n');
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+    var pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { hero.classList.add('nofx'); cv.remove(); return; }
+    gl.useProgram(pr);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var al = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+    var uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uM = gl.getUniformLocation(pr, 'M');
+    var scale = window.innerWidth < 760 ? .4 : .5, mx = .5, my = .5, tx = .5, ty = .5, vis = true, raf = 0, start = performance.now();
+    function size() {
+      var w = Math.max(1, Math.round(cv.clientWidth * scale)), h = Math.max(1, Math.round(cv.clientHeight * scale));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+      gl.uniform2f(uR, w, h);
+    }
+    function draw(now) {
+      mx += (tx - mx) * .04; my += (ty - my) * .04;
+      gl.uniform1f(uT, reduce ? 24 : 8 + (now - start) / 1000);
+      gl.uniform2f(uM, mx, my);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    function loop(now) { raf = 0; if (!vis || document.hidden) return; draw(now); raf = requestAnimationFrame(loop); }
+    function run() { if (reduce) { draw(0); return; } if (!raf) raf = requestAnimationFrame(loop); }
+    size(); run(); fxOn = true;
+    window.addEventListener('resize', function () { size(); if (reduce) draw(0); });
+    if (finePointer) window.addEventListener('pointermove', function (e) { tx = e.clientX / window.innerWidth; ty = 1 - e.clientY / window.innerHeight; }, { passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { vis = en[0].isIntersecting; if (vis) run(); }).observe(hero);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); });
+  })();
+
+  // ---- מילה מתחלפת: מה נבנה לכם? ----
+  var rot = $$('#rot span'), ri = 0;
+  if (!reduce) setInterval(function () {
+    if (!root.classList.contains('ready')) return;
+    var a = rot[ri]; ri = (ri + 1) % rot.length; var b = rot[ri];
+    a.classList.remove('on'); a.classList.add('off');
+    b.classList.remove('off'); b.style.transition = 'none'; b.style.transform = 'translateY(105%)';
+    void b.offsetWidth; b.style.transition = ''; b.style.transform = ''; b.classList.add('on');
+    setTimeout(function () { a.classList.remove('off'); }, 750);
+  }, 2400);
+
+  // ---- סמן ----
   if (finePointer && !reduce) {
-    stage.addEventListener('pointermove', function (e) {
-      var r = stage.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      rig.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
-      rig.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
-      glare.style.setProperty('--gx', (x * 60).toFixed(1) + '%');
-    });
-    stage.addEventListener('pointerleave', function () {
-      rig.style.setProperty('--ry', '0deg'); rig.style.setProperty('--rx', '0deg'); glare.style.setProperty('--gx', '0%');
-    });
+    var cur = document.getElementById('cur'), cx = -100, cy = -100, px = -100, py = -100;
+    window.addEventListener('pointermove', function (e) { cx = e.clientX; cy = e.clientY; cur.classList.add('on'); }, { passive: true });
+    document.addEventListener('pointerleave', function () { cur.classList.remove('on'); });
+    document.addEventListener('pointerover', function (e) { cur.classList.toggle('big', !!e.target.closest('a,button,.wc .vis,select,label')); });
+    (function mv() { px += (cx - px) * .2; py += (cy - py) * .2; cur.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)'; requestAnimationFrame(mv); })();
+  } else document.getElementById('cur').remove();
+
+  // ---- כפתורים מגנטיים ----
+  if (finePointer && !reduce) $$('.hero .btn, .nav .btn').forEach(function (bt) {
+    bt.addEventListener('pointermove', function (e) { var r = bt.getBoundingClientRect(); bt.style.translate = ((e.clientX - r.left - r.width / 2) * .18).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * .28).toFixed(1) + 'px'; });
+    bt.addEventListener('pointerleave', function () { bt.style.translate = ''; });
+    bt.style.transition += ',translate .4s cubic-bezier(.22,1,.36,1)';
+  });
+
+  // ---- שירותים: פאנלים נעוצים ----
+  var svcs = document.getElementById('services'), panels = $$('.panel'), idxLi = $$('#idx li'), cnt = document.getElementById('cnt'), act = 0;
+  panels.forEach(function (p) { $$('.pt>*', p).forEach(function (c, k) { c.style.setProperty('--k', k); }); });
+  function pinned() { return !mq('(max-width:760px)'); }
+  function setPanel(i) {
+    if (i === act) return; act = i;
+    panels.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+    idxLi.forEach(function (l, k) { l.classList.toggle('on', k === i); });
+    cnt.textContent = ('0' + (i + 1)).slice(-2);
   }
+  idxLi.forEach(function (l, k) {
+    l.querySelector('button').addEventListener('click', function () {
+      var r = svcs.getBoundingClientRect(), span = svcs.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: window.scrollY + r.top + span * ((k + .5) / panels.length), behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
 
   // ---- הופעה בגלילה ----
-  document.querySelectorAll('.grid, .cards, #steps, .head, .contact .wrap').forEach(function (g) {
-    var k = 0; Array.prototype.forEach.call(g.children, function (c) { if (c.classList.contains('rv')) c.style.setProperty('--i', k++); });
-  });
-  var targets = document.querySelectorAll('.rv, #ticket');
+  $$('.head, .grid2').forEach(function (g) { var k = 0; Array.prototype.forEach.call(g.children, function (c) { if (c.classList.contains('rv')) c.style.setProperty('--i', k++); }); });
+  var targets = $$('.rv');
+  var mobPanels = !pinned();
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (en) {
-      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add(e.target.classList.contains('panel') ? 'on' : 'seen'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -12% 0px', threshold: .08 });
     targets.forEach(function (t) { io.observe(t); });
+    if (mobPanels) panels.forEach(function (p, k) { if (k) { p.classList.remove('on'); io.observe(p); } });
   } else targets.forEach(function (t) { t.classList.add('seen'); });
+  if (reduce && mobPanels) panels.forEach(function (p) { p.classList.add('on'); });
+
+  // ---- שאלות נפוצות ----
+  $$('.qa').forEach(function (q) {
+    q.querySelector('button').addEventListener('click', function () {
+      var open = !q.classList.contains('open');
+      $$('.qa').forEach(function (o) { o.classList.remove('open'); o.querySelector('button').setAttribute('aria-expanded', 'false'); });
+      q.classList.toggle('open', open); this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
 
   // ---- אפקטים צמודי גלילה ----
-  var hero = document.querySelector('.hero'), track = document.getElementById('track'), steps = document.querySelectorAll('#steps li');
-  var word = document.getElementById('word'), nav = document.querySelector('.nav'), lastY = window.scrollY, ticking = false;
-  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  var track = document.getElementById('track'), steps = $$('#steps li'), word = document.getElementById('word');
+  var nav = document.querySelector('.nav'), prog = document.getElementById('prog'), cards = $$('.wc'), lastY = window.scrollY, ticking = false;
   function frame() {
     ticking = false;
-    var vh = window.innerHeight, y = window.scrollY;
+    var vh = window.innerHeight, y = window.scrollY, docH = document.documentElement.scrollHeight - vh;
+    prog.style.setProperty('--p', (docH > 0 ? clamp(y / docH) : 0).toFixed(4));
+    if (pinned()) {
+      var r = svcs.getBoundingClientRect(), span = svcs.offsetHeight - vh;
+      var p = span > 0 ? clamp(-r.top / span) : 0;
+      setPanel(Math.min(panels.length - 1, Math.floor(p * panels.length)));
+    }
     if (!reduce) {
-      var hr = hero.getBoundingClientRect();
-      hero.style.setProperty('--p', clamp(-hr.top / hr.height).toFixed(3));
-
       var sr = st.getBoundingClientRect(), sp = clamp((vh * .85 - sr.top) / (vh * .55)), lit = Math.round(sp * sw.length);
       for (var i = 0; i < sw.length; i++) sw[i].classList.toggle('lit', i < lit);
 
@@ -704,23 +907,31 @@ html.js .ticket.seen .steps span{transform:none}
       track.style.setProperty('--p', tp.toFixed(3));
       steps.forEach(function (li, k) { li.classList.toggle('lit', tp >= (k + .4) / steps.length); });
 
+      for (var c = 0; c < cards.length - 1; c++) {
+        var nxt = cards[c + 1].getBoundingClientRect(), stick = parseFloat(getComputedStyle(cards[c + 1]).top) || 0;
+        var cp = clamp((vh - nxt.top) / (vh - stick));
+        var inner = cards[c].firstElementChild;
+        inner.style.setProperty('--s', (1 - cp * .06).toFixed(4));
+        inner.style.setProperty('--b', (1 - cp * .45).toFixed(3));
+      }
+
       var wr = word.getBoundingClientRect();
       word.style.setProperty('--p', clamp((vh - wr.top) / (wr.height * 1.2)).toFixed(3));
-    }
-    nav.classList.toggle('scrolled', y > 8);
-    nav.classList.toggle('hide', y > lastY && y > 640);
+    } else steps.forEach(function (li) { li.classList.add('lit'); });
+    nav.classList.toggle('scrolled', y > 20);
+    nav.classList.toggle('hide', y > lastY && y > 700);
     lastY = y;
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
   window.addEventListener('resize', frame);
   frame();
 
-  // קישורי יצירת קשר
+  // ---- קישורי יצירת קשר ----
   var wa = document.getElementById('waLink'), ml = document.getElementById('mailLink');
   if (WHATSAPP) { wa.href = 'https://wa.me/' + WHATSAPP; wa.querySelector('bdi').textContent = WHATSAPP_DISPLAY; }
   if (EMAIL) { ml.href = 'mailto:' + EMAIL; ml.querySelector('bdi').textContent = EMAIL; }
 
-  // טופס – שולח את הפנייה לוואטסאפ
+  // ---- טופס ----
   var f = document.getElementById('lead'), msg = document.getElementById('formMsg');
   f.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -729,8 +940,8 @@ html.js .ticket.seen .steps span{transform:none}
     var via = (e.submitter && e.submitter.value) || 'wa';
     var text = 'היי ESH, אני ' + name + ' (' + phone + ').\nמעוניין/ת ב: ' + d.get('type') + '\n' + (d.get('msg') || '');
     if (via === 'mail') {
-      var body = 'שם: ' + name + '\nטלפון: ' + phone + '\nמה תרצו לבנות: ' + d.get('type') + '\n\n' + (d.get('msg') || '');
-      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('פנייה חדשה מהאתר – ' + name) + '&body=' + encodeURIComponent(body);
+      var bd = 'שם: ' + name + '\nטלפון: ' + phone + '\nמה תרצו לבנות: ' + d.get('type') + '\n\n' + (d.get('msg') || '');
+      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('פנייה חדשה מהאתר – ' + name) + '&body=' + encodeURIComponent(bd);
       msg.textContent = 'תודה, נפתח המייל לשליחת הפנייה';
     } else {
       window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
